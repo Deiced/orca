@@ -4395,6 +4395,10 @@
       "showLinked_other": "Show {{count}} linked reviews and tasks"
     }
   },
+  "workspaceCreateWarning": {
+    "moreCount_one": "Show {{count}} more",
+    "moreCount_other": "Show {{count}} more"
+  },
   "workspaceDeletion": {
     "branchRefusal": {
       "batchNoneDeleted_one": "Couldn't delete {{count}} branch",
