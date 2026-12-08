@@ -29,16 +29,18 @@ import type {
   AutomaticAccountSwitchResult
 } from './automatic-switch-adapter'
 import { automaticSwitchOutMarker } from './automatic-switch-onward'
-import { filterManagedSwitchCuts, onwardSwitchMeta } from './automatic-switch-onward-cuts'
+import {
+  filterManagedSwitchCuts,
+  markManagedOnwardSignedOut,
+  onwardSwitchMeta
+} from './automatic-switch-onward-cuts'
 import {
   otherHostAccountsSkipReason,
   persistRejectedSwitchAccounts,
   recordHandledSwitchCuts,
   restoreAutomaticSwitchStatePatch,
   sameAutomaticSwitchSettings,
-  stopOnwardSwitchCuts,
   type AccountSwitchSettings,
-  type AutomaticAccountSwitchSkipReason,
   type ManagedAccountLane
 } from './automatic-switch-reason'
 
@@ -107,8 +109,8 @@ export async function switchAccountAfterLimit(
   }
   const claude = provider === 'claude'
   const id = deps.lane.hostId(settings)
-  const accounts = deps.lane.accounts(settings) ?? []
-  const paused = readPausedAccountIds(settings, provider)
+  let accounts = deps.lane.accounts(settings) ?? []
+  let paused = readPausedAccountIds(settings, provider)
   const handled = readAutomaticAccountSwitchHandledCuts(settings, provider)
   const { onward, pending } = filterManagedSwitchCuts(
     cuts,
@@ -143,7 +145,7 @@ export async function switchAccountAfterLimit(
     return
   }
   const cutIdOf = (e: AutomaticAccountSwitchCut) => automaticSwitchCutIdentity(e.id, e.cut)
-  const { onwardFrom, onwardHop } = onwardSwitchMeta(
+  const { onwardFrom, onwardHop, reasonResult } = onwardSwitchMeta(
     onward,
     handled,
     affected,
@@ -151,32 +153,26 @@ export async function switchAccountAfterLimit(
     active
       ? (getManagedAccountDisplayName(settings.managedAccountDisplayNames, provider, active.id) ??
           active.email)
-      : undefined
+      : undefined,
+    { provider, settings: deps.settings, saveState: deps.saveState }
   )
   if (onward && id !== null && active) {
-    const signedOutAt = Math.max(...affected.map((e) => e.onward!.signedOutAt))
-    if (active.lastAuthenticatedAt > signedOutAt) {
+    const next = await markManagedOnwardSignedOut(
+      provider,
+      id,
+      active,
+      affected,
+      after,
+      () => isCurrent(trigger),
+      deps
+    )
+    if (!next) {
       return
     }
-    await deps.markSignedOut?.(id, signedOutAt)
-    settings = deps.settings()
-    if (deps.lane.hostId(settings) !== id || !deps.canPrepare() || !isCurrent(trigger)) {
-      return
-    }
+    settings = next
+    accounts = deps.lane.accounts(settings) ?? []
+    paused = readPausedAccountIds(settings, provider)
   }
-  const reasonResult = (reason: AutomaticAccountSwitchSkipReason) =>
-    onward
-      ? stopOnwardSwitchCuts(
-          deps.settings(),
-          provider,
-          affected,
-          cutIdOf,
-          reason,
-          onwardFrom,
-          onwardHop,
-          deps.saveState
-        )
-      : { reasons: affected.map((cut) => ({ cut, reason })) }
   const otherReason = otherHostAccountsSkipReason(accounts, id, paused)
   if (otherReason) {
     return reasonResult(otherReason)
@@ -280,10 +276,10 @@ export async function switchAccountAfterLimit(
             }
           : undefined
       } catch (error) {
-        if (error === superseded) {
-          return
+        if (error !== superseded) {
+          throw error
         }
-        throw error
+        return undefined
       } finally {
         if (!moved && deps.lane.hostId(deps.settings()) === id) {
           rollback?.()
@@ -293,9 +289,9 @@ export async function switchAccountAfterLimit(
     await persistRejectedSwitchAccounts(next.rejected, deps.markSignedOut)
     return outcome
   } catch (error) {
-    if (error === superseded) {
-      return
+    if (error !== superseded) {
+      throw error
     }
-    throw error
+    return undefined
   }
 }

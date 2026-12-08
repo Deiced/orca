@@ -1,6 +1,9 @@
 import { getOptionalEmailAccountInlineLabel } from '../../../shared/agent-accounts/managed-account-display-names'
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
-import type { AutomaticAccountSwitchSettings } from '../../../shared/settings/host-owned-settings'
+import {
+  automaticAccountSwitchAfter,
+  type AutomaticAccountSwitchSettings
+} from '../../../shared/settings/host-owned-settings'
 import type { HostUsageLimitCut } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-chain'
 import { usageLimitCutLaunch } from '../../native-chat/agent-session-wire/recovery/structured-agent-session-usage-limit-relaunch'
 import {
@@ -53,15 +56,36 @@ export function onwardSwitchMeta(
   handled: ReadonlySet<string>,
   cuts: readonly AutomaticAccountSwitchCut[],
   cutIdOf: (cut: AutomaticAccountSwitchCut) => string,
-  fromLabel: string | undefined
-): { onwardFrom?: string; onwardHop?: number } {
-  return onward
-    ? {
-        ...(fromLabel ? { onwardFrom: fromLabel } : {}),
-        onwardHop:
-          Math.max(...cuts.map((e) => countAutomaticSwitchOutMarkers(handled, cutIdOf(e)))) + 1
-      }
-    : {}
+  fromLabel: string | undefined,
+  stop?: {
+    provider: 'claude' | 'codex'
+    settings: () => AccountSwitchSettings
+    saveState: (
+      patch: Pick<AutomaticAccountSwitchSettings, 'automaticAccountSwitchHandledCuts'>
+    ) => void
+  }
+) {
+  const onwardHop = onward
+    ? Math.max(...cuts.map((e) => countAutomaticSwitchOutMarkers(handled, cutIdOf(e)))) + 1
+    : undefined
+  const onwardFrom = onward ? fromLabel : undefined
+  return {
+    ...(onwardFrom ? { onwardFrom } : {}),
+    ...(onwardHop !== undefined ? { onwardHop } : {}),
+    reasonResult: (reason: AutomaticAccountSwitchSkipReason) =>
+      onward && stop
+        ? stopOnwardSwitchCuts(
+            stop.settings(),
+            stop.provider,
+            cuts,
+            cutIdOf,
+            reason,
+            onwardFrom,
+            onwardHop,
+            stop.saveState
+          )
+        : { reasons: cuts.map((cut) => ({ cut, reason })) }
+  }
 }
 
 export function filterManagedSwitchCuts(
@@ -94,6 +118,42 @@ export function filterManagedSwitchCuts(
   })
   const onward = eligible.some((c) => c.onward !== undefined)
   return { onward, pending: eligible.filter((c) => Boolean(c.onward) === onward) }
+}
+
+export async function markManagedOnwardSignedOut(
+  provider: 'claude' | 'codex',
+  id: string,
+  active: { lastAuthenticatedAt: number },
+  affected: readonly AutomaticAccountSwitchCut[],
+  after: number,
+  isCurrent: () => boolean,
+  deps: {
+    settings: () => AccountSwitchSettings
+    lane: {
+      accounts: (
+        s: AccountSwitchSettings
+      ) => readonly { id: string; lastAuthenticatedAt: number }[] | undefined
+      hostId: (s: AccountSwitchSettings) => string | null
+    }
+    markSignedOut?: (accountId: string, signedOutAt: number) => void | Promise<void>
+    canPrepare: () => boolean
+  }
+): Promise<AccountSwitchSettings | null> {
+  const signedOutAt = Math.max(...affected.map((e) => e.onward!.signedOutAt))
+  if (active.lastAuthenticatedAt > signedOutAt) {
+    return null
+  }
+  await deps.markSignedOut?.(id, signedOutAt)
+  const settings = deps.settings()
+  const latestActive = (deps.lane.accounts(settings) ?? []).find((account) => account.id === id)
+  return deps.lane.hostId(settings) === id &&
+    latestActive !== undefined &&
+    latestActive.lastAuthenticatedAt <= signedOutAt &&
+    automaticAccountSwitchAfter(settings, provider) === after &&
+    deps.canPrepare() &&
+    isCurrent()
+    ? settings
+    : null
 }
 
 export async function prepareAgyOnwardCut(

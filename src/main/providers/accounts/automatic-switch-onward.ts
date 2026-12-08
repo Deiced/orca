@@ -84,12 +84,15 @@ export function isSignedOutContinueBlockedOnHost(
   }
   const handled = readAutomaticAccountSwitchHandledCuts(settings, provider)
   const after = automaticAccountSwitchAfter(settings, provider)
+  const outCount = countAutomaticSwitchOutMarkers(handled, cutId)
   return (
     authAt <= signedOutAt &&
     (!Number.isFinite(after) || after <= signedOutAt) &&
     !(
       selectedId &&
-      countAutomaticSwitchOutMarkers(handled, cutId) > 0 &&
+      outCount > 0 &&
+      outCount < 3 &&
+      !handled.has(automaticSwitchStopMarker(cutId)) &&
       !handled.has(automaticSwitchOutMarker(cutId, selectedId))
     )
   )

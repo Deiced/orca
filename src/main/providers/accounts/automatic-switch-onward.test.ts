@@ -56,6 +56,23 @@ describe('automatic-switch-onward invariants', () => {
       isSignedOutContinueBlockedOnHost(disabledSettings, 'codex', 'acct-b', 0, NOW, undefined, 'c')
     ).toBe(true)
 
+    const stoppedSettings: AutomaticAccountSwitchSettings = {
+      automaticAccountSwitchFloors: { codex: NOW - 10_000 },
+      automaticAccountSwitchHandledCuts: { codex: ['c', 'c:out:acct-b', 'c:stop'] }
+    }
+    expect(
+      isSignedOutContinueBlockedOnHost(stoppedSettings, 'codex', 'acct-c', 0, NOW, undefined, 'c')
+    ).toBe(true)
+    const cappedSettings: AutomaticAccountSwitchSettings = {
+      automaticAccountSwitchFloors: { codex: NOW - 10_000 },
+      automaticAccountSwitchHandledCuts: {
+        codex: ['c', 'c:out:acct-b', 'c:out:acct-c', 'c:out:acct-d']
+      }
+    }
+    expect(
+      isSignedOutContinueBlockedOnHost(cappedSettings, 'codex', 'acct-e', 0, NOW, undefined, 'c')
+    ).toBe(true)
+
     const updatedAt = vi
       .spyOn(AGY_HOST_SELECTION, 'updatedAt')
       .mockImplementation((id) => (id === 'acct-b' ? NOW + 5_000 : undefined))
