@@ -7,7 +7,7 @@ import { sendNativeChatMessageWithImageAttachments } from './native-chat-runtime
 vi.mock('@/lib/pane-manager/terminal-rendering/terminal-webgl-atlas-rebuild-interaction', () => ({
   noteTerminalWebglAtlasTyping: () => undefined
 }))
-const remote = vi.hoisted(() => ({ sends: [] as Record<string, unknown>[] }))
+const remote = vi.hoisted((): { sends: Record<string, unknown>[] } => ({ sends: [] }))
 vi.mock('@/runtime/hosted-terminals/identity/remote-runtime-pty-owner', () => ({
   getRemoteRuntimePtyOwner: (ptyId: string) =>
     ptyId.startsWith('remote-') ? { target: { kind: 'environment' }, terminal: ptyId } : null

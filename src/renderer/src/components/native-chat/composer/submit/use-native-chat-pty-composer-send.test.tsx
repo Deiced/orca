@@ -2,6 +2,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatComposerHandle } from '../native-chat-composer-types'
 import { NATIVE_CHAT_SUBMIT } from '../../../../../../shared/native-chat/input/composer/native-chat-paste-bytes'
 import { useNativeChatPendingDelivery } from '../../session/terminal/delivery/use-native-chat-pending-delivery'
 import { useNativeChatSendLifecycle } from '../../session/terminal/send/use-native-chat-send-lifecycle'
@@ -10,12 +11,13 @@ import { useNativeChatPtyComposerSend } from './use-native-chat-pty-composer-sen
 // Real composer send, send lifecycle, sender, queue and pending store; only the two renderer
 // PTY-input functions are fake, over a one-line model of the agent's input line.
 type Ack = 'accept' | 'refuse' | 'lose' | 'hold'
-const pty = vi.hoisted(() => ({
-  line: '',
-  plan: [] as string[],
-  writes: [] as { data: string; settle: (value: boolean | Error) => void }[],
-  plainWrites: [] as string[]
-}))
+type PtyModel = {
+  line: string
+  plan: string[]
+  writes: { data: string; settle: (value: boolean | Error) => void }[]
+  plainWrites: string[]
+}
+const pty = vi.hoisted((): PtyModel => ({ line: '', plan: [], writes: [], plainWrites: [] }))
 vi.mock('@/runtime/hosted-terminals/input/runtime-terminal-verified-input', () => ({
   sendRuntimePtyInputVerified: (_ptyId: string, data: string) =>
     new Promise<boolean>((resolve, reject) => {
@@ -87,7 +89,18 @@ function renderComposer(initialMessages: NativeChatMessage[] = [BEFORE]) {
   const paneKey = `pane-${++paneCount}`
   const ptyId = `pty-${paneCount}`
   const resend = vi.fn(() => true)
-  const composerRef = { current: { resend } as never }
+  const handle: NativeChatComposerHandle = {
+    resend,
+    insertAgentReferences: () => false,
+    focus: () => false,
+    insertTypedText: () => false,
+    acceptsText: () => false,
+    appendText: () => {},
+    handlePasteEvent: () => {},
+    pasteFromClipboard: () => {},
+    contains: () => false
+  }
+  const composerRef = { current: handle }
   return renderHook(
     ({
       inputOwnedByCard,

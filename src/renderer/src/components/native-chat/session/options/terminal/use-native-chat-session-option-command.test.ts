@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { useNativeChatSessionOptionCommand } from './use-native-chat-session-option-command'
 
 // Real option-command hook, sender and queue; only the renderer PTY-input function is fake.
-const pty = vi.hoisted(() => ({ plan: [] as ('accept' | 'refuse' | 'lose')[] }))
+const pty = vi.hoisted((): { plan: ('accept' | 'refuse' | 'lose')[] } => ({ plan: [] }))
 vi.mock('@/runtime/hosted-terminals/input/runtime-terminal-verified-input', () => ({
   sendRuntimePtyInputVerified: async () => {
     const ack = pty.plan.shift() ?? 'accept'
