@@ -26691,9 +26691,7 @@
       "gitMissing": "Git for Windows がインストールされていません。git-scm.com からインストールしてから、もう一度お試しください。",
       "wslWorktrees": "これらのワークスペースは WSL の Git で作成されたため、Git for Windows では読み取れません: {{paths}}。これらを削除するか、このプロジェクトで WSL の Git を使い続けてください。",
       "worktreeFolder": "このプロジェクトの新しいワークスペースは WSL 内に作成するよう設定されています。先にこのプロジェクトの設定で、Windows ドライブ上のフォルダーを選択してください。"
-    },
-    "removalNotice": "今後のアップデートで、Windows ドライブ上のプロジェクトの Git を WSL で実行しなくなります。このプロジェクトを同じように使い続けるには Git for Windows を使ってください。",
-    "removalNoticeDismiss": "閉じる"
+    }
   },
   "wslDriveUnc": {
     "label": "場所",
@@ -27224,7 +27222,9 @@
       "copyCommand": "コマンドをコピー",
       "copied": "コマンドをコピーしました",
       "turnOn": "WSL ホストをオンにする",
-      "dismiss": "閉じる"
+      "dismiss": "閉じる",
+      "wsl1": "{{distro}} は WSL 1 を使用しているため、Orca ホストを実行できません。{{command}} で変換してからプロジェクトをホストに移動するか、Orca から削除してください。",
+      "checkAgain": "再確認"
     }
   },
   "automations": {

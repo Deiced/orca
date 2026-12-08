@@ -27522,9 +27522,7 @@
       "gitMissing": "Git para Windows no está instalado. Instálalo desde git-scm.com y vuelve a intentarlo.",
       "wslWorktrees": "Git de WSL creó estos espacios de trabajo y Git para Windows no puede leerlos: {{paths}}. Quítalos o mantén este proyecto con Git de WSL.",
       "worktreeFolder": "Los espacios de trabajo nuevos de este proyecto están configurados para crearse dentro de WSL. Elige primero una carpeta en una unidad de Windows en los ajustes de este proyecto."
-    },
-    "removalNotice": "Una futura actualización dejará de ejecutar Git en WSL para proyectos en una unidad de Windows. Usa Git para Windows para que este proyecto siga funcionando igual.",
-    "removalNoticeDismiss": "Descartar"
+    }
   },
   "wslDriveUnc": {
     "label": "Ubicación",
@@ -28066,7 +28064,9 @@
       "copyCommand": "Copiar comando",
       "copied": "Comando copiado",
       "turnOn": "Activar hosts de WSL",
-      "dismiss": "Descartar"
+      "dismiss": "Descartar",
+      "wsl1": "{{distro}} usa WSL 1, que no puede ejecutar un host de Orca. Conviértelo con {{command}} y luego mueve los proyectos a su host, o quítalos de Orca.",
+      "checkAgain": "Volver a comprobar"
     }
   },
   "automations": {

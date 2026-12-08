@@ -28097,7 +28097,9 @@
       "copyCommand": "Copy command",
       "copied": "Command copied",
       "turnOn": "Turn on WSL hosts",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "wsl1": "{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.",
+      "checkAgain": "Check again"
     }
   },
   "onboarding": {
@@ -28572,9 +28574,7 @@
       "gitMissing": "Git for Windows is not installed. Install it from git-scm.com, then try again.",
       "wslWorktrees": "WSL Git created these workspaces, and Git for Windows cannot read them: {{paths}}. Remove them, or keep this project on WSL Git.",
       "worktreeFolder": "New workspaces for this project are set to go inside WSL. Choose a folder on a Windows drive in this project’s settings first."
-    },
-    "removalNotice": "A future update stops running Git in WSL for projects on a Windows drive. Use Git for Windows to keep this project working the same way.",
-    "removalNoticeDismiss": "Dismiss"
+    }
   },
   "wslDriveUnc": {
     "label": "Location",

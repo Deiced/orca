@@ -27266,7 +27266,9 @@
       "copyCommand": "复制命令",
       "copied": "已复制命令",
       "turnOn": "开启 WSL 主机",
-      "dismiss": "关闭"
+      "dismiss": "关闭",
+      "wsl1": "{{distro}} 使用 WSL 1，无法运行 Orca 主机。请用 {{command}} 转换，然后把项目移到它的主机，或从 Orca 中移除。",
+      "checkAgain": "再次检查"
     }
   },
   "automations": {
@@ -31216,9 +31218,7 @@
       "gitMissing": "未安装 Git for Windows，请从 git-scm.com 安装，然后重试",
       "wslWorktrees": "这些工作区由 WSL Git 创建，Git for Windows 无法读取它们：{{paths}}。请移除它们，或让此项目继续使用 WSL Git",
       "worktreeFolder": "此项目的新工作区被设置为创建在 WSL 内，请先在此项目的设置中选择一个位于 Windows 驱动器上的文件夹"
-    },
-    "removalNotice": "未来的更新将不再在 WSL 中为 Windows 驱动器上的项目运行 Git。请使用 Git for Windows，让此项目照常工作。",
-    "removalNoticeDismiss": "关闭"
+    }
   },
   "wslDriveUnc": {
     "label": "位置",

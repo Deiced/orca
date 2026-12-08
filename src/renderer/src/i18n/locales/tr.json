@@ -27524,7 +27524,9 @@
       "copyCommand": "Komutu kopyala",
       "copied": "Komut kopyalandı",
       "turnOn": "WSL ana bilgisayarlarını aç",
-      "dismiss": "Kapat"
+      "dismiss": "Kapat",
+      "wsl1": "{{distro}} WSL 1 kullanıyor ve bir Orca ana bilgisayarı çalıştıramaz. {{command}} ile dönüştürün, ardından projeleri ana bilgisayarına taşıyın veya Orca'dan kaldırın.",
+      "checkAgain": "Yeniden denetle"
     }
   },
   "automations": {
@@ -31818,9 +31820,7 @@
       "gitMissing": "Git for Windows kurulu değil. git-scm.com adresinden kurup yeniden deneyin.",
       "wslWorktrees": "Bu çalışma alanlarını WSL içindeki Git oluşturmuş ve Git for Windows bunları okuyamıyor: {{paths}}. Alanları kaldırın veya bu proje için WSL içindeki Git’i kullanmaya devam edin.",
       "worktreeFolder": "Bu projenin yeni çalışma alanları WSL içinde oluşturulacak şekilde ayarlanmış. Önce proje ayarlarından bir Windows sürücüsündeki klasörü seçin."
-    },
-    "removalNotice": "Gelecekteki bir güncelleme, Windows sürücüsündeki projeler için Git'i WSL'de çalıştırmayı bırakacak. Bu projenin aynı şekilde çalışmaya devam etmesi için Windows için Git'i kullanın.",
-    "removalNoticeDismiss": "Kapat"
+    }
   },
   "wslDriveUnc": {
     "label": "Konum",

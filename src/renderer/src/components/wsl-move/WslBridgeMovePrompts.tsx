@@ -42,7 +42,11 @@ async function recordChoice(
   }
 }
 
-function WslBridgeMovePromptCard({ prompt }: { prompt: WslBridgeMovePrompt }): React.JSX.Element {
+export function WslBridgeMovePromptCard({
+  prompt
+}: {
+  prompt: WslBridgeMovePrompt
+}): React.JSX.Element {
   const t = useTranslate()
   const [busy, setBusy] = useState(false)
   const { distro, projects } = prompt
@@ -111,8 +115,11 @@ function WslBridgeMovePromptCard({ prompt }: { prompt: WslBridgeMovePrompt }): R
   )
 }
 
-/** Sidebar cards, one per distro whose bridge projects could move to its host. Mounted only while WSL hosts take new work. */
-export default function WslBridgeMovePrompts(): React.JSX.Element | null {
+/** Distros whose bridge projects could move to their host; none unless WSL hosts take new work. */
+export function useWslBridgeMovePrompts(
+  enabled: boolean,
+  wsl1Distros: ReadonlySet<string>
+): WslBridgeMovePrompt[] {
   const repos = useAppStore((s) => s.repos)
   const folders = useAppStore(selectFolderWorkspaces)
   const statuses = useAppStore((s) => s.wslHostStatuses)
@@ -122,10 +129,10 @@ export default function WslBridgeMovePrompts(): React.JSX.Element | null {
   const opened = useWslBridgeOpenedDistros((s) => s.opened)
   const openedAt = useWslBridgeOpenedDistros((s) => s.openedAt)
   const [mountedAt] = useState(() => Date.now())
-  const prompts = useMemo(
+  return useMemo(
     () =>
       wslBridgeMovePrompts({
-        enabled: true,
+        enabled,
         recordsLoaded,
         records,
         repos,
@@ -133,18 +140,21 @@ export default function WslBridgeMovePrompts(): React.JSX.Element | null {
         settings: { wslDriveLegacyGitRepoIds: legacyIds },
         hostStatuses: Object.values(statuses),
         openedDistros: opened,
+        wsl1Distros,
         now: Math.max(mountedAt, openedAt)
       }),
-    [recordsLoaded, records, repos, folders, legacyIds, statuses, opened, mountedAt, openedAt]
-  )
-  if (prompts.length === 0) {
-    return null
-  }
-  return (
-    <>
-      {prompts.map((prompt) => (
-        <WslBridgeMovePromptCard key={prompt.distro} prompt={prompt} />
-      ))}
-    </>
+    [
+      enabled,
+      recordsLoaded,
+      records,
+      repos,
+      folders,
+      legacyIds,
+      statuses,
+      opened,
+      wsl1Distros,
+      mountedAt,
+      openedAt
+    ]
   )
 }

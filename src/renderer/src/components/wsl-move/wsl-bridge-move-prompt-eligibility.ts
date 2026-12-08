@@ -29,6 +29,8 @@ export type WslBridgeMovePromptInput = {
   hostStatuses: readonly Pick<WslHostStatus, 'distro' | 'state'>[]
   /** Keys (see `wslMoveOrchestratorDistroKey`) of distros whose project the user opened this session. */
   openedDistros: ReadonlySet<string>
+  /** Keys of distros the registry reports as WSL 1: they can't be hosts, so Move… would only fail. */
+  wsl1Distros: ReadonlySet<string>
   now: number
 }
 
@@ -102,6 +104,9 @@ export function wslBridgeMovePrompts(input: WslBridgeMovePromptInput): WslBridge
   for (const [key, distro] of wslBridgeDistros(input)) {
     // Never boots a distro: only one already running or whose project the user just opened.
     if (!running.has(key) && !input.openedDistros.has(key)) {
+      continue
+    }
+    if (input.wsl1Distros.has(key)) {
       continue
     }
     if (!recordAllowsPrompt(input.records[key], input.now)) {

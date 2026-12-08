@@ -26773,9 +26773,7 @@
       "gitMissing": "尚未安裝 Git for Windows。請從 git-scm.com 安裝，然後再試一次。",
       "wslWorktrees": "這些工作區是由 WSL Git 建立，Git for Windows 無法讀取：{{paths}}。請移除它們，或讓此專案繼續使用 WSL Git。",
       "worktreeFolder": "此專案的新工作區設定為建立在 WSL 內。請先在此專案的設定中選擇 Windows 磁碟機上的資料夾。"
-    },
-    "removalNotice": "未來的更新將不再在 WSL 中為 Windows 磁碟機上的專案執行 Git。請使用 Git for Windows，讓此專案照常運作。",
-    "removalNoticeDismiss": "關閉"
+    }
   },
   "wslDriveUnc": {
     "label": "位置",
@@ -27195,7 +27193,9 @@
       "copyCommand": "複製命令",
       "copied": "已複製命令",
       "turnOn": "開啟 WSL 主機",
-      "dismiss": "關閉"
+      "dismiss": "關閉",
+      "wsl1": "{{distro}} 使用 WSL 1，無法執行 Orca 主機。請用 {{command}} 轉換，然後把專案移到它的主機，或從 Orca 中移除。",
+      "checkAgain": "再次檢查"
     }
   },
   "automations": {

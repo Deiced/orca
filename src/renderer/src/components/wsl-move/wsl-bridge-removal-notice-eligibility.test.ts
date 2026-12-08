@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
 import {
-  showsWslDriveGitRemovalNotice,
   withWslBridgeRemovalDismissal,
+  wslBridgeCardsMount,
+  wslBridgeCardToShow,
   wslBridgeRemovalNotices,
+  type WslBridgeRemovalNotice,
   type WslBridgeRemovalNoticeInput
 } from './wsl-bridge-removal-notice-eligibility'
 
@@ -14,10 +16,16 @@ const record = (state: WslMoveOrchestratorRecord['state']): WslMoveOrchestratorR
   appVersion: '1',
   updatedAt: 0
 })
-const declined = record({
-  kind: 'parked',
-  reason: 'declined',
-  cause: 'not-asked'
+const declined = record({ kind: 'parked', reason: 'declined', cause: 'not-asked' })
+const registry = (wsl1: string[] = []): WslBridgeRemovalNoticeInput['registry'] => ({
+  registered: new Set(['ubuntu', 'debian']),
+  wsl1: new Set(wsl1)
+})
+const notice = (cohort: WslBridgeRemovalNotice['cohort']): WslBridgeRemovalNotice => ({
+  distro: 'Ubuntu',
+  key: `distro:ubuntu:${cohort}`,
+  projects: 2,
+  cohort
 })
 
 function input(overrides: Partial<WslBridgeRemovalNoticeInput> = {}): WslBridgeRemovalNoticeInput {
@@ -32,7 +40,7 @@ function input(overrides: Partial<WslBridgeRemovalNoticeInput> = {}): WslBridgeR
     ],
     folders: [{ id: 'f1', folderPath: '\\\\wsl$\\Ubuntu\\home\\u\\notes' }],
     settings: { wslDriveLegacyGitRepoIds: [] },
-    wsl1Distros: new Set(),
+    registry: registry(),
     dismissed: [],
     ...overrides
   }
@@ -41,37 +49,27 @@ function input(overrides: Partial<WslBridgeRemovalNoticeInput> = {}): WslBridgeR
 describe('wslBridgeRemovalNotices', () => {
   it("warns a distro whose move prompt got Don't ask again, offering Move", () => {
     expect(wslBridgeRemovalNotices(input({ records: { ubuntu: declined } }))).toEqual([
-      {
-        distro: 'Ubuntu',
-        key: 'distro:ubuntu',
-        projects: 2,
-        cohort: 'declined'
-      }
+      notice('declined')
     ])
   })
 
-  it('does not warn a distro that may still be asked or already moved', () => {
+  it('warns every decline and a pending host Remove, which no prompt reaches again', () => {
+    for (const state of [
+      { kind: 'parked', reason: 'declined', cause: 'released-here' },
+      { kind: 'parked', reason: 'declined', cause: 'removed' },
+      { kind: 'parked', reason: 'removal-pending' }
+    ] as const) {
+      expect(wslBridgeRemovalNotices(input({ records: { ubuntu: record(state) } }))).toEqual([
+        notice('declined')
+      ])
+    }
+  })
+
+  it('does not warn a distro the move prompt may still ask', () => {
     expect(wslBridgeRemovalNotices(input())).toEqual([])
     expect(
       wslBridgeRemovalNotices(
-        input({
-          records: {
-            ubuntu: record({ kind: 'parked', reason: 'not-now', until: 1 })
-          }
-        })
-      )
-    ).toEqual([])
-    expect(
-      wslBridgeRemovalNotices(
-        input({
-          records: {
-            ubuntu: record({
-              kind: 'parked',
-              reason: 'declined',
-              cause: 'released-here'
-            })
-          }
-        })
+        input({ records: { ubuntu: record({ kind: 'parked', reason: 'not-now', until: 1 }) } })
       )
     ).toEqual([])
   })
@@ -87,59 +85,84 @@ describe('wslBridgeRemovalNotices', () => {
 
   it('warns bridge projects while the WSL hosts switch is off', () => {
     expect(wslBridgeRemovalNotices(input({ settingOn: false, acceptsNewWork: false }))).toEqual([
-      {
-        distro: 'Ubuntu',
-        key: 'distro:ubuntu',
-        projects: 2,
-        cohort: 'switch-off'
-      }
+      notice('switch-off')
     ])
   })
 
   it('gives WSL 1 distros the conversion first, whatever the switch says', () => {
-    const wsl1Distros = new Set(['ubuntu'])
     for (const settingOn of [true, false]) {
-      expect(wslBridgeRemovalNotices(input({ wsl1Distros, settingOn }))).toEqual([
-        { distro: 'Ubuntu', key: 'distro:ubuntu', projects: 2, cohort: 'wsl1' }
-      ])
+      expect(wslBridgeRemovalNotices(input({ registry: registry(['ubuntu']), settingOn }))).toEqual(
+        [notice('wsl1')]
+      )
     }
   })
 
-  it('stays away from a dismissed distro, in every cohort', () => {
-    const dismissed = ['distro:ubuntu']
-    expect(wslBridgeRemovalNotices(input({ records: { ubuntu: declined }, dismissed }))).toEqual([])
-    expect(wslBridgeRemovalNotices(input({ settingOn: false, dismissed }))).toEqual([])
-    expect(wslBridgeRemovalNotices(input({ wsl1Distros: new Set(['ubuntu']), dismissed }))).toEqual(
+  it('skips a distro the registry no longer lists, but not before the registry is read', () => {
+    const gone = { registered: new Set(['debian']), wsl1: new Set<string>() }
+    expect(wslBridgeRemovalNotices(input({ settingOn: false, registry: gone }))).toEqual([])
+    expect(wslBridgeRemovalNotices(input({ settingOn: false, registry: null }))).toEqual([
+      notice('switch-off')
+    ])
+  })
+
+  it('mutes only the dismissed cohort of a distro', () => {
+    const dismissed = ['distro:ubuntu:wsl1']
+    expect(wslBridgeRemovalNotices(input({ registry: registry(['ubuntu']), dismissed }))).toEqual(
       []
     )
+    // Converted to WSL 2 later: the switch-off card is a new next step, so it shows.
+    expect(wslBridgeRemovalNotices(input({ settingOn: false, dismissed }))).toEqual([
+      notice('switch-off')
+    ])
+    expect(
+      wslBridgeRemovalNotices(
+        input({ settingOn: false, dismissed: [...dismissed, 'distro:ubuntu:switch-off'] })
+      )
+    ).toEqual([])
   })
 
   it('ignores Windows-drive projects, which name no distro', () => {
     expect(
       wslBridgeRemovalNotices(
-        input({
-          settingOn: false,
-          repos: [{ id: 'win', path: 'C:\\src\\c' }],
-          folders: []
-        })
+        input({ settingOn: false, repos: [{ id: 'win', path: 'C:\\src\\c' }], folders: [] })
       )
     ).toEqual([])
   })
 })
 
-describe('showsWslDriveGitRemovalNotice', () => {
-  it('warns a Windows-drive project on WSL Git until that project is dismissed', () => {
-    expect(showsWslDriveGitRemovalNotice('p', [])).toBe(true)
-    expect(showsWslDriveGitRemovalNotice('p', ['project:q', 'distro:p'])).toBe(true)
-    expect(showsWslDriveGitRemovalNotice('p', ['project:p'])).toBe(false)
+describe('wslBridgeCardToShow', () => {
+  it('shows one card: the first move prompt before any removal notice', () => {
+    const prompts = [
+      { distro: 'Ubuntu', projects: 1 },
+      { distro: 'Debian', projects: 1 }
+    ]
+    expect(wslBridgeCardToShow(prompts, [notice('wsl1')])).toEqual({
+      kind: 'prompt',
+      prompt: prompts[0]
+    })
+    expect(wslBridgeCardToShow([], [notice('wsl1'), notice('declined')])).toEqual({
+      kind: 'notice',
+      notice: notice('wsl1')
+    })
+    expect(wslBridgeCardToShow([], [])).toBeNull()
+  })
+})
+
+describe('wslBridgeCardsMount', () => {
+  it('mounts only with WSL hosts available and their server files shipped', () => {
+    expect(wslBridgeCardsMount({ hostsAvailable: true, serverFilesMissing: false })).toBe(true)
+    expect(wslBridgeCardsMount({ hostsAvailable: false, serverFilesMissing: false })).toBe(false)
+    expect(wslBridgeCardsMount({ hostsAvailable: true, serverFilesMissing: true })).toBe(false)
   })
 })
 
 describe('withWslBridgeRemovalDismissal', () => {
   it('saves a dismissal once', () => {
-    expect(withWslBridgeRemovalDismissal(undefined, 'distro:ubuntu')).toEqual(['distro:ubuntu'])
-    expect(withWslBridgeRemovalDismissal(['distro:ubuntu'], 'distro:ubuntu')).toEqual([
-      'distro:ubuntu'
+    expect(withWslBridgeRemovalDismissal(undefined, 'distro:ubuntu:wsl1')).toEqual([
+      'distro:ubuntu:wsl1'
+    ])
+    expect(withWslBridgeRemovalDismissal(['distro:ubuntu:wsl1'], 'distro:ubuntu:wsl1')).toEqual([
+      'distro:ubuntu:wsl1'
     ])
   })
 })

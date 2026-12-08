@@ -11,7 +11,6 @@ import type { WslDriveProjectPreview } from '../../../../shared/wsl-move/wsl-dri
 import { SettingsRow } from '../settings/form-controls/SettingsFormControls'
 import { wslDriveProjectBlockerMessage } from './wsl-drive-project-copy'
 import { isWslDriveLegacyGitRepo } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
-import { WslDriveGitRemovalNotice } from './WslDriveGitRemovalNotice'
 
 type Step =
   | { kind: 'idle' }
@@ -144,7 +143,6 @@ export function WslDriveProjectGitRow({
           )
         }
       />
-      {preview ? null : <WslDriveGitRemovalNotice projectId={projectId} />}
       {preview && preview.blockers.length > 0 ? (
         <div role="alert" className="space-y-1 text-xs text-muted-foreground">
           {preview.blockers.map((blocker) => (

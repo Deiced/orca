@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -8,47 +8,17 @@ import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-rec
 import { wslSetVersion2Command } from '../../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import { isWslHostsSettingOn } from '../../../../shared/remote-runtime/wsl-hosts/wsl-hosts-setting'
 import { useWslHostsAcceptNewWork } from '../../runtime/hosts/wsl/use-wsl-hosts-enabled'
-import { wsl1DistroReason } from '../sidebar/host-admission/wsl/wsl-host-distro-model'
-import { wslBridgeDistros } from './wsl-bridge-move-prompt-eligibility'
 import { moveWslBridgeDistro } from './wsl-bridge-move-distro'
+import { refreshWslBridgeDistroRegistry } from './wsl-bridge-distro-registry'
 import {
   withWslBridgeRemovalDismissal,
   wslBridgeRemovalNotices,
+  type WslBridgeDistroRegistry,
   type WslBridgeRemovalNotice
 } from './wsl-bridge-removal-notice-eligibility'
-import {
-  useWslMoveOrchestratorStatus,
-  wslMoveOrchestratorDistroKey
-} from './wsl-move-orchestrator-status'
+import { useWslMoveOrchestratorStatus } from './wsl-move-orchestrator-status'
 
 const EMPTY: readonly string[] = []
-
-/** Reads distro versions once when there are bridge projects: registry plus `--running`, never a boot. */
-function useWsl1Distros(enabled: boolean): ReadonlySet<string> {
-  const [wsl1, setWsl1] = useState<ReadonlySet<string>>(() => new Set())
-  useEffect(() => {
-    const api = window.api.runtimeEnvironments?.wslHosts
-    if (!enabled || !api) {
-      return
-    }
-    let live = true
-    void api
-      .listDistros()
-      .then((distros) => {
-        if (live) {
-          const keys = distros
-            .filter((distro) => distro.version === 1)
-            .map((distro) => wslMoveOrchestratorDistroKey(distro.name))
-          setWsl1(new Set(keys))
-        }
-      })
-      .catch(() => {})
-    return () => {
-      live = false
-    }
-  }, [enabled])
-  return wsl1
-}
 
 function dismiss(key: string): void {
   const { settings, updateSettings } = useAppStore.getState()
@@ -56,13 +26,22 @@ function dismiss(key: string): void {
   void updateSettings({ wslBridgeRemovalNoticesDismissed: next })
 }
 
-function NoticeCard({ notice }: { notice: WslBridgeRemovalNotice }): React.JSX.Element {
+/** One distro's heads-up that a future update removes the old `\\wsl.localhost` bridge. */
+export function WslBridgeRemovalNoticeCard({
+  notice
+}: {
+  notice: WslBridgeRemovalNotice
+}): React.JSX.Element {
   const t = useTranslate()
   const [busy, setBusy] = useState(false)
   const { distro, projects, cohort } = notice
   const nextStep =
     cohort === 'wsl1'
-      ? wsl1DistroReason(distro, t)
+      ? t(
+          'wslMove.removalNotice.wsl1',
+          '{{distro}} uses WSL 1, which can’t run an Orca host. Convert it with {{command}}, then move the projects to its host, or remove them from Orca.',
+          { distro, command: wslSetVersion2Command(distro) }
+        )
       : cohort === 'switch-off'
         ? t(
             'wslMove.removalNotice.switchOff',
@@ -93,7 +72,9 @@ function NoticeCard({ notice }: { notice: WslBridgeRemovalNotice }): React.JSX.E
       aria-label={t(
         'wslMove.removalNotice.label',
         'WSL projects opened from Windows in {{distro}}',
-        { distro }
+        {
+          distro
+        }
       )}
       data-testid="wsl-bridge-removal-notice"
       className="mx-2 mb-2 shrink-0 rounded-md border border-border bg-worktree-sidebar-accent/40 p-2.5 text-worktree-sidebar-foreground"
@@ -106,9 +87,7 @@ function NoticeCard({ notice }: { notice: WslBridgeRemovalNotice }): React.JSX.E
               ? t(
                   'wslMove.removalNotice.titleOne',
                   '1 project in {{distro}} is opened from Windows',
-                  {
-                    distro
-                  }
+                  { distro }
                 )
               : t(
                   'wslMove.removalNotice.titleMany',
@@ -131,6 +110,16 @@ function NoticeCard({ notice }: { notice: WslBridgeRemovalNotice }): React.JSX.E
                   ? t('wslMove.removalNotice.turnOn', 'Turn on WSL hosts')
                   : t('wslMove.bridgePrompt.move', 'Move…')}
             </Button>
+            {cohort === 'wsl1' ? (
+              <Button
+                type="button"
+                size="xs"
+                variant="outline"
+                onClick={refreshWslBridgeDistroRegistry}
+              >
+                {t('wslMove.removalNotice.checkAgain', 'Check again')}
+              </Button>
+            ) : null}
             <Button
               type="button"
               size="xs"
@@ -147,8 +136,10 @@ function NoticeCard({ notice }: { notice: WslBridgeRemovalNotice }): React.JSX.E
   )
 }
 
-/** Sidebar heads-up, one per distro, that a future update removes the old `\\wsl.localhost` bridge. */
-export default function WslBridgeRemovalNotices(): React.JSX.Element | null {
+/** Distros whose bridge projects the removal would strand, by `wslBridgeRemovalNotices`. */
+export function useWslBridgeRemovalNotices(
+  registry: WslBridgeDistroRegistry
+): WslBridgeRemovalNotice[] {
   const repos = useAppStore((s) => s.repos)
   const folders = useAppStore(selectFolderWorkspaces)
   const settingOn = useAppStore((s) => isWslHostsSettingOn(s.settings))
@@ -157,37 +148,29 @@ export default function WslBridgeRemovalNotices(): React.JSX.Element | null {
   const dismissed = useAppStore((s) => s.settings?.wslBridgeRemovalNoticesDismissed ?? EMPTY)
   const records = useWslMoveOrchestratorStatus((s) => s.records)
   const recordsLoaded = useWslMoveOrchestratorStatus((s) => s.choicesLoaded)
-  const catalog = useMemo(
-    () => ({
-      repos,
-      folders: folders ?? [],
-      settings: { wslDriveLegacyGitRepoIds: legacyIds }
-    }),
-    [repos, folders, legacyIds]
-  )
-  const hasBridge = useMemo(() => wslBridgeDistros(catalog).size > 0, [catalog])
-  const wsl1Distros = useWsl1Distros(hasBridge)
-  const notices = useMemo(
+  return useMemo(
     () =>
       wslBridgeRemovalNotices({
-        ...catalog,
+        repos,
+        folders: folders ?? [],
+        settings: { wslDriveLegacyGitRepoIds: legacyIds },
         settingOn,
         acceptsNewWork,
         records,
         recordsLoaded,
-        wsl1Distros,
+        registry,
         dismissed
       }),
-    [catalog, settingOn, acceptsNewWork, records, recordsLoaded, wsl1Distros, dismissed]
-  )
-  if (notices.length === 0) {
-    return null
-  }
-  return (
-    <>
-      {notices.map((notice) => (
-        <NoticeCard key={notice.key} notice={notice} />
-      ))}
-    </>
+    [
+      repos,
+      folders,
+      legacyIds,
+      settingOn,
+      acceptsNewWork,
+      records,
+      recordsLoaded,
+      registry,
+      dismissed
+    ]
   )
 }

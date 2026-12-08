@@ -6,6 +6,7 @@ import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-
 import {
   wslBridgeDistros,
   wslBridgeProjectCount,
+  type WslBridgeMovePrompt,
   type WslBridgeMovePromptInput
 } from './wsl-bridge-move-prompt-eligibility'
 
@@ -20,6 +21,14 @@ export type WslBridgeRemovalNotice = {
   cohort: WslBridgeRemovalCohort
 }
 
+/** What the window last read from the WSL registry; null until a read succeeds. */
+export type WslBridgeDistroRegistry = {
+  /** Keys (see `wslMoveOrchestratorDistroKey`) of every registered distro. */
+  registered: ReadonlySet<string>
+  /** Keys of the distros the registry reports as WSL 1. */
+  wsl1: ReadonlySet<string>
+} | null
+
 export type WslBridgeRemovalNoticeInput = Pick<
   WslBridgeMovePromptInput,
   'repos' | 'folders' | 'settings' | 'records' | 'recordsLoaded'
@@ -28,36 +37,37 @@ export type WslBridgeRemovalNoticeInput = Pick<
   settingOn: boolean
   /** The switch on and not serve-only, so Move… can run. */
   acceptsNewWork: boolean
-  /** Keys (see `wslMoveOrchestratorDistroKey`) of distros the registry reports as WSL 1. */
-  wsl1Distros: ReadonlySet<string>
-  /** Saved dismissals (`wslBridgeRemovalDistroNoticeKey`, `wslDriveGitRemovalNoticeKey`). */
+  registry: WslBridgeDistroRegistry
+  /** Saved dismissals (`wslBridgeRemovalNoticeKey`). */
   dismissed: readonly string[]
 }
 
-export function wslBridgeRemovalDistroNoticeKey(distroKey: string): string {
-  return `distro:${distroKey}`
+/** Per cohort, so dismissing one card doesn't mute a different next step later. */
+export function wslBridgeRemovalNoticeKey(
+  distroKey: string,
+  cohort: WslBridgeRemovalCohort
+): string {
+  return `distro:${distroKey}:${cohort}`
 }
 
-export function wslDriveGitRemovalNoticeKey(projectId: string): string {
-  return `project:${projectId}`
-}
-
-/** Only the move prompt's "Don't ask again"; other declines came from a move the user undid. */
-function declinedPrompt(record: WslMoveOrchestratorRecord | undefined): boolean {
+/** States no move prompt will ask about again: every decline, and a host Remove left pending. */
+function parkedBeyondPrompt(record: WslMoveOrchestratorRecord | undefined): boolean {
   const state = record?.state
-  return state?.kind === 'parked' && state.reason === 'declined' && state.cause === 'not-asked'
+  return (
+    state?.kind === 'parked' && (state.reason === 'declined' || state.reason === 'removal-pending')
+  )
 }
 
 function cohortFor(input: WslBridgeRemovalNoticeInput, key: string): WslBridgeRemovalCohort | null {
   // WSL 1 can't be a host whatever the switch says, so converting comes first.
-  if (input.wsl1Distros.has(key)) {
+  if (input.registry?.wsl1.has(key)) {
     return 'wsl1'
   }
   if (!input.settingOn) {
     return 'switch-off'
   }
   // Serve-only can't move anything yet, so there is no next step to offer.
-  if (input.acceptsNewWork && input.recordsLoaded && declinedPrompt(input.records[key])) {
+  if (input.acceptsNewWork && input.recordsLoaded && parkedBeyondPrompt(input.records[key])) {
     return 'declined'
   }
   return null
@@ -70,25 +80,21 @@ export function wslBridgeRemovalNotices(
   const dismissed = new Set(input.dismissed)
   const notices: WslBridgeRemovalNotice[] = []
   for (const [distroKey, distro] of wslBridgeDistros(input)) {
-    const key = wslBridgeRemovalDistroNoticeKey(distroKey)
-    if (dismissed.has(key)) {
+    // An unregistered distro can't become a host, so Turn on or Move… would only fail.
+    if (input.registry && !input.registry.registered.has(distroKey)) {
       continue
     }
     const cohort = cohortFor(input, distroKey)
-    const projects = cohort ? wslBridgeProjectCount(input, distro) : 0
-    if (cohort && projects > 0) {
+    if (!cohort) {
+      continue
+    }
+    const key = wslBridgeRemovalNoticeKey(distroKey, cohort)
+    const projects = dismissed.has(key) ? 0 : wslBridgeProjectCount(input, distro)
+    if (projects > 0) {
       notices.push({ distro, key, projects, cohort })
     }
   }
   return notices
-}
-
-/** A Windows-drive project still on WSL Git (fully, or for workspace commands) gets it until dismissed. */
-export function showsWslDriveGitRemovalNotice(
-  projectId: string,
-  dismissed: readonly string[]
-): boolean {
-  return !dismissed.includes(wslDriveGitRemovalNoticeKey(projectId))
 }
 
 /** Adds a dismissal once; the saved list only grows by the user's clicks. */
@@ -98,4 +104,28 @@ export function withWslBridgeRemovalDismissal(
 ): string[] {
   const current = dismissed ?? []
   return current.includes(key) ? [...current] : [...current, key]
+}
+
+export type WslBridgeCard =
+  | { kind: 'prompt'; prompt: WslBridgeMovePrompt }
+  | { kind: 'notice'; notice: WslBridgeRemovalNotice }
+
+/** At most one bridge card in the sidebar: a move prompt first, then a removal notice. */
+export function wslBridgeCardToShow(
+  prompts: readonly WslBridgeMovePrompt[],
+  notices: readonly WslBridgeRemovalNotice[]
+): WslBridgeCard | null {
+  if (prompts[0]) {
+    return { kind: 'prompt', prompt: prompts[0] }
+  }
+  return notices[0] ? { kind: 'notice', notice: notices[0] } : null
+}
+
+/** Where the bridge cards may mount: Windows with WSL hosts, and their server files shipped. */
+export function wslBridgeCardsMount(args: {
+  hostsAvailable: boolean
+  serverFilesMissing: boolean
+}): boolean {
+  // Without the server files there is no host to move to, so no next step to offer.
+  return args.hostsAvailable && !args.serverFilesMissing
 }
