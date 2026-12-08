@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import type { WslMoveOrchestratorRecord } from '../../../../shared/wsl-move/wsl-move-orchestrator-types'
 import {
   withWslBridgeRemovalDismissal,
+  wslBridgeCardRereadsOnFocus,
   wslBridgeCardsMount,
+  wslBridgeDistroRegistryFrom,
   wslBridgeCardToShow,
   wslBridgeRemovalNotices,
   type WslBridgeRemovalNotice,
@@ -163,6 +165,37 @@ describe('withWslBridgeRemovalDismissal', () => {
     ])
     expect(withWslBridgeRemovalDismissal(['distro:ubuntu:wsl1'], 'distro:ubuntu:wsl1')).toEqual([
       'distro:ubuntu:wsl1'
+    ])
+  })
+})
+
+describe('wslBridgeCardRereadsOnFocus', () => {
+  it('re-reads on focus only while a WSL 1 card shows', () => {
+    expect(wslBridgeCardRereadsOnFocus({ kind: 'notice', notice: notice('wsl1') })).toBe(true)
+    // Dismissed, or a prompt or other notice in its place: no reg.exe or wsl.exe per focus.
+    expect(wslBridgeCardRereadsOnFocus(null)).toBe(false)
+    expect(wslBridgeCardRereadsOnFocus({ kind: 'notice', notice: notice('declined') })).toBe(false)
+    expect(
+      wslBridgeCardRereadsOnFocus({ kind: 'prompt', prompt: { distro: 'Ubuntu', projects: 1 } })
+    ).toBe(false)
+  })
+})
+
+describe('wslBridgeDistroRegistryFrom', () => {
+  it('keys registered and WSL 1 distros', () => {
+    expect(
+      wslBridgeDistroRegistryFrom([
+        { name: 'Ubuntu', version: 1 },
+        { name: 'Debian', version: null }
+      ])
+    ).toEqual({ registered: new Set(['ubuntu', 'debian']), wsl1: new Set(['ubuntu']) })
+  })
+
+  it('reads an empty list (an unreadable registry) as unknown, so no notice hides as gone', () => {
+    const registry = wslBridgeDistroRegistryFrom([])
+    expect(registry).toBeNull()
+    expect(wslBridgeRemovalNotices(input({ settingOn: false, registry }))).toEqual([
+      notice('switch-off')
     ])
   })
 })

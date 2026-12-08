@@ -4,8 +4,10 @@
  */
 import { useEffect } from 'react'
 import { create } from 'zustand'
-import type { WslBridgeDistroRegistry } from './wsl-bridge-removal-notice-eligibility'
-import { wslMoveOrchestratorDistroKey } from './wsl-move-orchestrator-status'
+import {
+  wslBridgeDistroRegistryFrom,
+  type WslBridgeDistroRegistry
+} from './wsl-bridge-removal-notice-eligibility'
 
 export const useWslBridgeDistroRegistry = create<{ registry: WslBridgeDistroRegistry }>(() => ({
   registry: null
@@ -13,10 +15,10 @@ export const useWslBridgeDistroRegistry = create<{ registry: WslBridgeDistroRegi
 
 let inFlight = false
 
-/** Re-reads the registry; a failed read keeps the last answer. */
+/** Re-reads the registry; a failed or empty read leaves it unknown (null). */
 export function refreshWslBridgeDistroRegistry(): void {
   const api = window.api.runtimeEnvironments?.wslHosts
-  // Focus and visibility fire together; one read answers both.
+  // Focus can fire again before a read returns; one read answers both.
   if (!api || inFlight) {
     return
   }
@@ -24,15 +26,10 @@ export function refreshWslBridgeDistroRegistry(): void {
   void api
     .listDistros()
     .then((distros) => {
-      const key = (name: string): string => wslMoveOrchestratorDistroKey(name)
-      useWslBridgeDistroRegistry.setState({
-        registry: {
-          registered: new Set(distros.map((distro) => key(distro.name))),
-          wsl1: new Set(distros.filter((d) => d.version === 1).map((d) => key(d.name)))
-        }
-      })
+      useWslBridgeDistroRegistry.setState({ registry: wslBridgeDistroRegistryFrom(distros) })
     })
-    .catch(() => {})
+    // A failed read is unknown too, so nothing is filtered as gone on it.
+    .catch(() => useWslBridgeDistroRegistry.setState({ registry: null }))
     .finally(() => {
       inFlight = false
     })

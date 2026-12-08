@@ -9,6 +9,7 @@ import {
   type WslBridgeMovePrompt,
   type WslBridgeMovePromptInput
 } from './wsl-bridge-move-prompt-eligibility'
+import { wslMoveOrchestratorDistroKey } from './wsl-move-orchestrator-status'
 
 /** `wsl1`: convert the distro first; `switch-off`: turn WSL hosts on; `declined`: Move…. */
 export type WslBridgeRemovalCohort = 'wsl1' | 'switch-off' | 'declined'
@@ -119,6 +120,28 @@ export function wslBridgeCardToShow(
     return { kind: 'prompt', prompt: prompts[0] }
   }
   return notices[0] ? { kind: 'notice', notice: notices[0] } : null
+}
+
+/** Only a shown WSL 1 card waits on a conversion done outside Orca; nothing else re-reads on focus. */
+export function wslBridgeCardRereadsOnFocus(card: WslBridgeCard | null): boolean {
+  return card?.kind === 'notice' && card.notice.cohort === 'wsl1'
+}
+
+/**
+ * The registry as `listDistros` answered. Main answers [] when the registry can't be read, so an
+ * empty list is unknown (null), never "every distro gone".
+ */
+export function wslBridgeDistroRegistryFrom(
+  distros: readonly { name: string; version: 1 | 2 | null }[]
+): WslBridgeDistroRegistry {
+  if (distros.length === 0) {
+    return null
+  }
+  const key = (name: string): string => wslMoveOrchestratorDistroKey(name)
+  return {
+    registered: new Set(distros.map((distro) => key(distro.name))),
+    wsl1: new Set(distros.filter((distro) => distro.version === 1).map((d) => key(d.name)))
+  }
 }
 
 /** Where the bridge cards may mount: Windows with WSL hosts, and their server files shipped. */

@@ -7,7 +7,10 @@ import {
   useWslBridgeDistroRegistry,
   useWslBridgeDistroRegistryRefresh
 } from './wsl-bridge-distro-registry'
-import { wslBridgeCardToShow } from './wsl-bridge-removal-notice-eligibility'
+import {
+  wslBridgeCardRereadsOnFocus,
+  wslBridgeCardToShow
+} from './wsl-bridge-removal-notice-eligibility'
 import { useWslBridgeMovePrompts, WslBridgeMovePromptCard } from './WslBridgeMovePrompts'
 import { useWslBridgeRemovalNotices, WslBridgeRemovalNoticeCard } from './WslBridgeRemovalNotices'
 
@@ -23,12 +26,10 @@ export default function WslBridgeCards(): React.JSX.Element | null {
     () => wslBridgeDistros({ repos, folders: folders ?? [], settings: null }),
     [repos, folders]
   )
-  // A WSL 1 card waits on a conversion done outside Orca, so focus re-reads the versions.
-  const waitsOnConversion = [...bridgeDistros.keys()].some((key) => registry?.wsl1.has(key))
-  useWslBridgeDistroRegistryRefresh(bridgeDistros.size > 0, waitsOnConversion)
   const prompts = useWslBridgeMovePrompts(acceptsNewWork, registry?.wsl1 ?? NO_DISTROS)
   const notices = useWslBridgeRemovalNotices(registry)
   const card = wslBridgeCardToShow(prompts, notices)
+  useWslBridgeDistroRegistryRefresh(bridgeDistros.size > 0, wslBridgeCardRereadsOnFocus(card))
   if (!card) {
     return null
   }
