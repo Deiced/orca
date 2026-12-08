@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { NATIVE_CHAT_SUBMIT } from '../../../../../../../shared/native-chat/input/composer/native-chat-paste-bytes'
+import {
+  buildNativeChatPasteBytes,
+  NATIVE_CHAT_SUBMIT
+} from '../../../../../../../shared/native-chat/input/composer/native-chat-paste-bytes'
 import { sendNativeChatMessage } from './native-chat-runtime-send'
 import { sendNativeChatMessageWithImageAttachments } from './native-chat-runtime-image-send'
 
@@ -111,6 +114,33 @@ describe('sendNativeChatMessage', () => {
     await vi.advanceTimersByTimeAsync(1)
     expect(enterWritten()).toBe(true)
     await expect(handle.outcome).resolves.toBe('submitted')
+  })
+
+  it('does not clear the line when cancelled while Enter awaits its acknowledgment', async () => {
+    acks = ['accept', 'accept', 'hold']
+    const handle = sendNativeChatMessage(nextPty(), 'hello', { clearInput: '\u0015' })
+    await vi.advanceTimersByTimeAsync(2000)
+    expect(enterWritten()).toBe(true)
+
+    handle.cancel()
+    await vi.advanceTimersByTimeAsync(2000)
+
+    expect(plainWrites).toEqual([])
+    await expect(handle.outcome).resolves.toBe('uncertain')
+    expect(handle.submitMayHaveLanded()).toBe(true)
+  })
+
+  it('still clears a cancelled body whose Enter was never handed off', async () => {
+    const handle = sendNativeChatMessage(nextPty(), 'hello', { clearInput: '\u0015' })
+    await vi.advanceTimersByTimeAsync(200)
+    expect(writes.map((write) => write.data)).toContain(buildNativeChatPasteBytes('hello'))
+    expect(enterWritten()).toBe(false)
+
+    handle.cancel()
+    await vi.advanceTimersByTimeAsync(2000)
+
+    expect(plainWrites).toHaveLength(1)
+    expect(enterWritten()).toBe(false)
   })
 })
 

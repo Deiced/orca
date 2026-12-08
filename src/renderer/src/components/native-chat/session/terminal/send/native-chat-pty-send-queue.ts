@@ -186,7 +186,8 @@ export function enqueueNativeChatPtySend(
       for (const timer of timers) {
         clearTimeout(timer)
       }
-      const shouldClear = bodyStarted && !submitted
+      // An Enter handed off and not refused may have landed: a clear could then hit the agent's next input.
+      const shouldClear = bodyStarted && !submitted && !(submitAttempted && !submitRefused)
       // Refund only this sequence’s window; later queued Enters still hold the line and their cards.
       state.freeAt = Math.max(Date.now(), state.freeAt - Math.max(0, durationMs))
       finishEntry()
