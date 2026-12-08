@@ -63,15 +63,23 @@ describe('automatic-switch-onward invariants', () => {
     expect(
       isSignedOutContinueBlockedOnHost(stoppedSettings, 'codex', 'acct-c', 0, NOW, undefined, 'c')
     ).toBe(true)
-    const cappedSettings: AutomaticAccountSwitchSettings = {
+    const hop3DestinationSettings: AutomaticAccountSwitchSettings = {
       automaticAccountSwitchFloors: { codex: NOW - 10_000 },
       automaticAccountSwitchHandledCuts: {
         codex: ['c', 'c:out:acct-b', 'c:out:acct-c', 'c:out:acct-d']
       }
     }
     expect(
-      isSignedOutContinueBlockedOnHost(cappedSettings, 'codex', 'acct-e', 0, NOW, undefined, 'c')
-    ).toBe(true)
+      isSignedOutContinueBlockedOnHost(
+        hop3DestinationSettings,
+        'codex',
+        'acct-e',
+        0,
+        NOW,
+        undefined,
+        'c'
+      )
+    ).toBe(false)
 
     const updatedAt = vi
       .spyOn(AGY_HOST_SELECTION, 'updatedAt')

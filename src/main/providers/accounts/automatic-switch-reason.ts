@@ -12,6 +12,7 @@ import {
 import { samePausedAccountIds } from '../../../shared/settings/paused-accounts'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
+import type { AntigravityAccountVault } from '../../antigravity/native-account-store'
 import type { OrderedAccountProvider } from '../../../shared/agent-accounts/provider-account-order'
 import { parseWslUncPath } from '../../../shared/file-access/wsl-paths'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
@@ -238,10 +239,8 @@ export function markAntigravityVaultAccountSignedOut(
     runPromptFreeUsageOp: <T>(
       op: (deps: {
         store: {
-          read: () => Promise<{
-            accounts: { id: string; updatedAt: number; signedOutAt?: number }[]
-          }>
-          write: (vault: never) => Promise<void>
+          read: () => Promise<AntigravityAccountVault>
+          write: (vault: AntigravityAccountVault) => Promise<void>
         }
         withVaultWrite?: <R>(op: () => Promise<R>) => Promise<R>
       }) => Promise<T>
@@ -259,7 +258,7 @@ export function markAntigravityVaultAccountSignedOut(
       }
       if ((saved.signedOutAt ?? -1) < signedOutAt) {
         saved.signedOutAt = signedOutAt
-        await d.store.write(latest as never)
+        await d.store.write(latest)
       }
       return true
     })
