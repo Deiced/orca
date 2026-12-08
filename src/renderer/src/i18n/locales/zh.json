@@ -21178,7 +21178,7 @@
         "estimated": "根据上一次响应的估算值",
         "deferredNote": "按需加载，不计入已用总量"
       },
-      "dismissDeliveryNotice": "移除",
+      "dismissDeliveryNotice": "关闭",
       "addSelectionToChat": "添加到聊天",
       "messageNotSent": "消息未发送",
       "messageMayNotHaveBeenSent": "消息可能未发送。",

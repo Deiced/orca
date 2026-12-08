@@ -21987,7 +21987,7 @@
         "orcaSessionIdTooltip": "Orca 為此聊天分配的 ID，獨立於代理程式 CLI 自身的工作階段 ID。代理程式透過 Orca 使用此 ID 互相指稱。",
         "noSessionContext": "沒有可用的聊天上下文。"
       },
-      "dismissDeliveryNotice": "移除",
+      "dismissDeliveryNotice": "關閉",
       "editDeliveryNotice": "編輯",
       "addSelectionToChat": "新增到聊天",
       "messageNotSent": "訊息未傳送",

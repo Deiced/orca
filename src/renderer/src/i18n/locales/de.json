@@ -22311,7 +22311,7 @@
         "orcaSessionIdTooltip": "Die ID von Orca für diesen Chat, unabhängig von der Sitzungs-ID der Agenten-CLI. Agenten verwenden sie, um über Orca aufeinander Bezug zu nehmen.",
         "noSessionContext": "Kein Chat-Kontext verfügbar."
       },
-      "dismissDeliveryNotice": "Verwerfen",
+      "dismissDeliveryNotice": "Ausblenden",
       "editDeliveryNotice": "Bearbeiten",
       "addSelectionToChat": "Zum Chat hinzufügen",
       "messageNotSent": "Nachricht nicht gesendet",

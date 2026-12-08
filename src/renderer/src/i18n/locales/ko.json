@@ -21504,7 +21504,7 @@
         "estimated": "마지막 응답 기준 추정치입니다.",
         "deferredNote": "필요할 때 불러옵니다. 사용량에 포함되지 않습니다."
       },
-      "dismissDeliveryNotice": "삭제",
+      "dismissDeliveryNotice": "닫기",
       "editDeliveryNotice": "편집",
       "addSelectionToChat": "채팅에 추가",
       "messageNotSent": "메시지가 전송되지 않음",

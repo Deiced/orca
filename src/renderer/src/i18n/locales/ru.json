@@ -23587,7 +23587,7 @@
         "orcaSessionIdTooltip": "ID этого чата в Orca. У самого агента в CLI свой ID сессии. Агенты используют ID Orca, чтобы обращаться друг к другу через Orca.",
         "noSessionContext": "Контекст чата недоступен."
       },
-      "dismissDeliveryNotice": "Удалить",
+      "dismissDeliveryNotice": "Скрыть",
       "editDeliveryNotice": "Изменить",
       "addSelectionToChat": "Добавить в чат",
       "messageNotSent": "Сообщение не отправлено",

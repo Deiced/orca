@@ -22152,7 +22152,7 @@
         "estimated": "Estimation basée sur la dernière réponse.",
         "deferredNote": "Chargé à la demande. Non compté dans le total utilisé."
       },
-      "dismissDeliveryNotice": "Supprimer",
+      "dismissDeliveryNotice": "Ignorer",
       "editDeliveryNotice": "Modifier",
       "addSelectionToChat": "Ajouter au chat",
       "messageNotSent": "Message non envoyé",
