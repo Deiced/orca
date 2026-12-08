@@ -21529,7 +21529,7 @@
         "noLiveTerminal": "利用可能な稼働中のターミナルがありません。",
         "commandCanceled": "入力欄が閉じられたため、チャット UI コマンドはキャンセルされました。",
         "commandRejected": "ターミナルがコマンドを受け付けませんでした。",
-        "commandUnconfirmed": "届いていない可能性があります。ターミナルを確認してください。"
+        "commandUnconfirmed": "未達の可能性があります。ターミナルで確認を。"
       },
       "sessionOptionErrors": {
         "startOnly": "このオプションはセッション開始時にのみ設定できます。",
