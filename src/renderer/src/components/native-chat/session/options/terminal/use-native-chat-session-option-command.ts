@@ -119,7 +119,7 @@ export function useNativeChatSessionOptionCommand(args: {
           throw new Error(
             translate(
               'components.native-chat.sessionOption.commandUnconfirmed',
-              'The command may not have reached the terminal. Open the terminal to check.'
+              'It may not have arrived. Check the terminal.'
             )
           )
         }

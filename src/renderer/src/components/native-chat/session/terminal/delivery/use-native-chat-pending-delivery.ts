@@ -212,7 +212,7 @@ export function useNativeChatPendingDelivery(args: {
             ? t('components.native-chat.messageNotSent', 'Message not sent')
             : t(
                 'components.native-chat.messageMayNotHaveBeenSent',
-                'Message may not have been sent.'
+                'Message may not have been sent'
               ),
         ...(composerRef
           ? {

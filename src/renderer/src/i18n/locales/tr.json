@@ -22321,7 +22321,7 @@
       "dismissDeliveryNotice": "Kapat",
       "addSelectionToChat": "Sohbete ekle",
       "messageNotSent": "Mesaj gönderilmedi",
-      "messageMayNotHaveBeenSent": "Mesaj gönderilmemiş olabilir.",
+      "messageMayNotHaveBeenSent": "Mesaj gönderilmemiş olabilir",
       "userMessage": {
         "showFull": "Mesajın tamamını göster",
         "showLess": "Daha az göster"
@@ -22643,7 +22643,7 @@
         "noLiveTerminal": "Kullanılabilir etkin terminal yok.",
         "commandCanceled": "İleti düzenleyicisi kapatıldığı için Sohbet Arayüzü komutu iptal edildi.",
         "commandRejected": "Terminal komutu kabul etmedi.",
-        "commandUnconfirmed": "Komut terminale ulaşmamış olabilir. Kontrol etmek için terminali açın."
+        "commandUnconfirmed": "Ulaşmamış olabilir. Terminali kontrol edin."
       },
       "sessionOptionErrors": {
         "startOnly": "Bu seçenek yalnızca oturum başlatılırken ayarlanabilir.",

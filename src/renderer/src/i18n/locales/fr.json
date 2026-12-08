@@ -22156,7 +22156,7 @@
       "editDeliveryNotice": "Modifier",
       "addSelectionToChat": "Ajouter au chat",
       "messageNotSent": "Message non envoyé",
-      "messageMayNotHaveBeenSent": "Le message n’a peut-être pas été envoyé.",
+      "messageMayNotHaveBeenSent": "Le message n’a peut-être pas été envoyé",
       "userMessage": {
         "showFull": "Afficher le message complet",
         "showLess": "Afficher moins"
@@ -22425,7 +22425,7 @@
         "noLiveTerminal": "Aucun terminal actif n'est disponible.",
         "commandCanceled": "La commande de l’interface de chat a été annulée, car la zone de saisie a été fermée.",
         "commandRejected": "Le terminal n'a pas accepté la commande.",
-        "commandUnconfirmed": "La commande n'a peut-être pas atteint le terminal. Ouvrez le terminal pour le vérifier."
+        "commandUnconfirmed": "Peut-être pas arrivée. Vérifiez le terminal."
       },
       "sessionOptionErrors": {
         "startOnly": "Cette option ne peut être définie qu’au démarrage de la session.",

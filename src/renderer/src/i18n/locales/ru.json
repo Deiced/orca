@@ -23591,7 +23591,7 @@
       "editDeliveryNotice": "Изменить",
       "addSelectionToChat": "Добавить в чат",
       "messageNotSent": "Сообщение не отправлено",
-      "messageMayNotHaveBeenSent": "Сообщение могло не отправиться.",
+      "messageMayNotHaveBeenSent": "Сообщение могло не отправиться",
       "userMessage": {
         "showFull": "Показать сообщение целиком",
         "showLess": "Свернуть"
@@ -23854,7 +23854,7 @@
         "noLiveTerminal": "Нет доступного активного терминала.",
         "commandCanceled": "Команда интерфейса чата отменена, так как поле ввода было закрыто.",
         "commandRejected": "Терминал не принял команду.",
-        "commandUnconfirmed": "Команда могла не дойти до терминала. Откройте терминал для проверки."
+        "commandUnconfirmed": "Возможно, не дошла. Проверьте терминал."
       },
       "sessionOptionErrors": {
         "startOnly": "Этот параметр можно задать только при запуске сессии.",

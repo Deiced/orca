@@ -23249,7 +23249,7 @@
       "editDeliveryNotice": "Edit",
       "addSelectionToChat": "Add to chat",
       "messageNotSent": "Message not sent",
-      "messageMayNotHaveBeenSent": "Message may not have been sent.",
+      "messageMayNotHaveBeenSent": "Message may not have been sent",
       "userMessage": {
         "showFull": "Show full message",
         "showLess": "Show less"
@@ -23511,7 +23511,7 @@
         "noLiveTerminal": "No live terminal is available.",
         "commandCanceled": "Chat UI command was canceled because the composer closed.",
         "commandRejected": "The terminal did not accept the command.",
-        "commandUnconfirmed": "The command may not have reached the terminal. Open the terminal to check."
+        "commandUnconfirmed": "It may not have arrived. Check the terminal."
       },
       "sessionOptionErrors": {
         "startOnly": "This option can only be set when the session starts.",

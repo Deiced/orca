@@ -55,7 +55,5 @@ it('reports a refused command as not accepted', async () => {
 
 it('does not call a command refused when its acknowledgment was lost', async () => {
   pty.plan = ['accept', 'lose']
-  expect(await dispatchModelCommand()).toBe(
-    'The command may not have reached the terminal. Open the terminal to check.'
-  )
+  expect(await dispatchModelCommand()).toBe('It may not have arrived. Check the terminal.')
 })

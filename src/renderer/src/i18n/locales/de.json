@@ -22315,7 +22315,7 @@
       "editDeliveryNotice": "Bearbeiten",
       "addSelectionToChat": "Zum Chat hinzufügen",
       "messageNotSent": "Nachricht nicht gesendet",
-      "messageMayNotHaveBeenSent": "Nachricht wurde möglicherweise nicht gesendet.",
+      "messageMayNotHaveBeenSent": "Nachricht wurde möglicherweise nicht gesendet",
       "userMessage": {
         "showFull": "Vollständige Nachricht anzeigen",
         "showLess": "Weniger anzeigen"
@@ -22577,7 +22577,7 @@
         "noLiveTerminal": "Kein aktives Terminal verfügbar.",
         "commandCanceled": "Der Befehl der Chat-Oberfläche wurde abgebrochen, weil das Eingabefeld geschlossen wurde.",
         "commandRejected": "Das Terminal hat den Befehl nicht angenommen.",
-        "commandUnconfirmed": "Der Befehl hat das Terminal möglicherweise nicht erreicht. Zur Prüfung das Terminal öffnen."
+        "commandUnconfirmed": "Evtl. nicht angekommen. Terminal prüfen."
       },
       "sessionOptionErrors": {
         "startOnly": "Diese Option kann nur beim Start der Sitzung festgelegt werden.",
