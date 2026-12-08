@@ -22318,9 +22318,10 @@
         "orcaSessionIdTooltip": "Orca'nın bu sohbet için kullandığı kimliktir; ajan CLI'sinin kendi oturum kimliğinden ayrıdır. Ajanlar Orca üzerinden birbirlerine başvurmak için bunu kullanır.",
         "noSessionContext": "Sohbet bağlamı yok."
       },
-      "dismissDeliveryNotice": "Kapat",
+      "dismissDeliveryNotice": "Kaldır",
       "addSelectionToChat": "Sohbete ekle",
       "messageNotSent": "Mesaj gönderilmedi",
+      "messageMayNotHaveBeenSent": "Mesaj gönderilmemiş olabilir.",
       "userMessage": {
         "showFull": "Mesajın tamamını göster",
         "showLess": "Daha az göster"
@@ -22641,7 +22642,8 @@
       "sessionOption": {
         "noLiveTerminal": "Kullanılabilir etkin terminal yok.",
         "commandCanceled": "İleti düzenleyicisi kapatıldığı için Sohbet Arayüzü komutu iptal edildi.",
-        "commandRejected": "Terminal komutu kabul etmedi."
+        "commandRejected": "Terminal komutu kabul etmedi.",
+        "commandUnconfirmed": "Komut terminale ulaşmamış olabilir. Kontrol etmek için terminali açın."
       },
       "sessionOptionErrors": {
         "startOnly": "Bu seçenek yalnızca oturum başlatılırken ayarlanabilir.",

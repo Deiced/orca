@@ -22311,10 +22311,11 @@
         "orcaSessionIdTooltip": "Die ID von Orca für diesen Chat, unabhängig von der Sitzungs-ID der Agenten-CLI. Agenten verwenden sie, um über Orca aufeinander Bezug zu nehmen.",
         "noSessionContext": "Kein Chat-Kontext verfügbar."
       },
-      "dismissDeliveryNotice": "Ausblenden",
+      "dismissDeliveryNotice": "Verwerfen",
       "editDeliveryNotice": "Bearbeiten",
       "addSelectionToChat": "Zum Chat hinzufügen",
       "messageNotSent": "Nachricht nicht gesendet",
+      "messageMayNotHaveBeenSent": "Nachricht wurde möglicherweise nicht gesendet.",
       "userMessage": {
         "showFull": "Vollständige Nachricht anzeigen",
         "showLess": "Weniger anzeigen"
@@ -22575,7 +22576,8 @@
       "sessionOption": {
         "noLiveTerminal": "Kein aktives Terminal verfügbar.",
         "commandCanceled": "Der Befehl der Chat-Oberfläche wurde abgebrochen, weil das Eingabefeld geschlossen wurde.",
-        "commandRejected": "Das Terminal hat den Befehl nicht angenommen."
+        "commandRejected": "Das Terminal hat den Befehl nicht angenommen.",
+        "commandUnconfirmed": "Der Befehl hat das Terminal möglicherweise nicht erreicht. Zur Prüfung das Terminal öffnen."
       },
       "sessionOptionErrors": {
         "startOnly": "Diese Option kann nur beim Start der Sitzung festgelegt werden.",

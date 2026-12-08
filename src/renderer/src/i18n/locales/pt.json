@@ -23434,6 +23434,7 @@
       "dismissDeliveryNotice": "Dispensar",
       "addSelectionToChat": "Adicionar ao chat",
       "messageNotSent": "Mensagem não enviada",
+      "messageMayNotHaveBeenSent": "A mensagem pode não ter sido enviada.",
       "userMessage": {
         "showFull": "Mostrar mensagem completa",
         "showLess": "Mostrar menos"
@@ -23693,7 +23694,8 @@
       "sessionOption": {
         "noLiveTerminal": "Nenhum terminal ativo está disponível.",
         "commandCanceled": "O comando da Interface de Chat foi cancelado porque o campo de texto foi fechado.",
-        "commandRejected": "O terminal não aceitou o comando."
+        "commandRejected": "O terminal não aceitou o comando.",
+        "commandUnconfirmed": "O comando pode não ter chegado ao terminal. Abra o terminal para conferir."
       },
       "sessionOptionErrors": {
         "startOnly": "Esta opção só pode ser definida ao iniciar a sessão.",

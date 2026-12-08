@@ -15,6 +15,8 @@ export type NativeChatPtySendQueueHandle = {
   outcome: Promise<NativeChatPtySubmissionOutcome>
   bodyStarted: () => boolean
   finished: () => boolean
+  /** The final write was handed to the transport and not refused; frozen when `outcome` resolves. */
+  submitMayHaveLanded: () => boolean
 }
 
 export type EnqueueNativeChatPtySendOptions = {
@@ -68,6 +70,10 @@ export function enqueueNativeChatPtySend(
     /** Call when Enter (or the terminal write that completes the send) fires. */
     markWriteStarted: () => void
     markSubmitted: (outcome?: NativeChatPtySubmissionOutcome) => void
+    /** Call just before handing off the final write (Enter, or the last answer step). */
+    markSubmitAttempted: () => void
+    /** Call when that final write was refused, so it cannot have landed. */
+    markSubmitRefused: () => void
   }) => void,
   options?: EnqueueNativeChatPtySendOptions
 ): NativeChatPtySendQueueHandle {
@@ -83,6 +89,9 @@ export function enqueueNativeChatPtySend(
   let finished = false
   let submitted = false
   let writeStarted = false
+  let submitAttempted = false
+  let submitRefused = false
+  let submitLandingFrozen: boolean | undefined
   let result: NativeChatPtySubmissionOutcome | undefined
   let resolveOutcome!: (result: NativeChatPtySubmissionOutcome) => void
   const outcome = new Promise<NativeChatPtySubmissionOutcome>((resolve) => {
@@ -132,6 +141,12 @@ export function enqueueNativeChatPtySend(
         markSubmitted,
         markWriteStarted: () => {
           writeStarted = true
+        },
+        markSubmitAttempted: () => {
+          submitAttempted = true
+        },
+        markSubmitRefused: () => {
+          submitRefused = true
         }
       })
       if (durationMs <= 0) {
@@ -149,6 +164,8 @@ export function enqueueNativeChatPtySend(
   const settleQueueEntry = (): void => {
     state.depth = Math.max(0, state.depth - 1)
     finished = true
+    // A late acknowledgment after the outcome must not change what the outcome was read with.
+    submitLandingFrozen = submitAttempted && !submitRefused
     resolveOutcome(result ?? (writeStarted ? 'uncertain' : 'not-submitted'))
     dropHandle()
     // Release idle PTY keys so closed panes cannot accumulate permanent queue entries.
@@ -182,7 +199,8 @@ export function enqueueNativeChatPtySend(
     settled,
     outcome,
     bodyStarted: () => bodyStarted,
-    finished: () => finished
+    finished: () => finished,
+    submitMayHaveLanded: () => submitLandingFrozen ?? (submitAttempted && !submitRefused)
   }
   state.handles.add(handle)
   return handle

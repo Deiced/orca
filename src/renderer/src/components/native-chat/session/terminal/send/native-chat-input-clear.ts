@@ -7,10 +7,6 @@ import { readNativeChatInputLine } from './native-chat-paste-landed'
 export const NATIVE_CHAT_CLEAR_CONFIRM_MS = 140
 
 export type NativeChatSendOptions = {
-  /** The host refused a write; nothing after it was sent. */
-  onWriteRejected?: () => void
-  /** A write's acknowledgment was lost; it may or may not have landed. */
-  onWriteUnconfirmed?: () => void
   /** Request provider acknowledgments for body/submit writes; false includes uncertain acceptance. */
   onDeliverySettled?: (acknowledged: boolean) => void
   /** Bytes that empty the agent's input line. Null refuses an oversized draft; defaults to the bounded maximum clear. */
@@ -18,6 +14,10 @@ export type NativeChatSendOptions = {
   /** The user's text on the agent's input line: '' when empty, null when unreadable. */
   readInputLine?: () => string | null | undefined
 }
+
+export type NativeChatVerifiedWriteOptions = NonNullable<
+  Parameters<typeof sendRuntimePtyInputVerified>[3]
+>
 
 /** Clear a cancelled send's own body; the pre-send clear is sized for the old line, not the body. */
 export function clearUnsubmittedAgentInput(ptyId: string, options?: NativeChatSendOptions): void {
@@ -34,10 +34,14 @@ export function clearThenWrite(
   options: NativeChatSendOptions | undefined,
   delay: (ms: number, fn: () => void) => void,
   writeBody: () => void,
-  rejectClear: () => void
+  rejectClear: () => void,
+  /** The send's own write verification, so a strict send never writes its body after an unconfirmed clear. */
+  verification?: {
+    writeOptions?: NativeChatVerifiedWriteOptions
+    stopOnUnconfirmed?: boolean
+  }
 ): void {
   const refuse = (): void => {
-    options?.onWriteRejected?.()
     options?.onDeliverySettled?.(false)
     rejectClear()
   }
@@ -52,10 +56,15 @@ export function clearThenWrite(
   }
   // Time the gap from the host's acknowledgment so transport latency cannot rejoin clear and body.
   const clearAlone = (bytes: string, then: () => void): void => {
-    void sendRuntimePtyInputVerified(ptyId, bytes, 'driving').then(
+    void sendRuntimePtyInputVerified(ptyId, bytes, 'driving', verification?.writeOptions).then(
       // Through delay so a send cancelled meanwhile stays silent.
       (accepted) => delay(accepted ? NATIVE_CHAT_CLEAR_CONFIRM_MS : 0, accepted ? then : refuse),
-      () => delay(NATIVE_CHAT_CLEAR_CONFIRM_MS, then)
+      // The old line may still be there, so the message would join it; none of the message was
+      // written. The clear itself may still land later.
+      () =>
+        verification?.stopOnUnconfirmed
+          ? delay(0, refuse)
+          : delay(NATIVE_CHAT_CLEAR_CONFIRM_MS, then)
     )
   }
   clearAlone(options?.clearInput ?? AGENT_TUI_CLEAR_INPUT_MAX, () => {

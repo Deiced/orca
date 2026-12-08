@@ -21504,10 +21504,11 @@
         "estimated": "마지막 응답 기준 추정치입니다.",
         "deferredNote": "필요할 때 불러옵니다. 사용량에 포함되지 않습니다."
       },
-      "dismissDeliveryNotice": "닫기",
+      "dismissDeliveryNotice": "삭제",
       "editDeliveryNotice": "편집",
       "addSelectionToChat": "채팅에 추가",
       "messageNotSent": "메시지가 전송되지 않음",
+      "messageMayNotHaveBeenSent": "메시지가 전송되지 않았을 수 있습니다.",
       "userMessage": {
         "showFull": "전체 메시지 표시",
         "showLess": "접기"
@@ -21789,7 +21790,8 @@
       "sessionOption": {
         "noLiveTerminal": "사용 가능한 활성 터미널이 없습니다.",
         "commandCanceled": "입력창이 닫혀 채팅 UI 명령이 취소되었습니다.",
-        "commandRejected": "터미널이 명령을 수락하지 않았습니다."
+        "commandRejected": "터미널이 명령을 수락하지 않았습니다.",
+        "commandUnconfirmed": "명령이 터미널에 전달되지 않았을 수 있습니다. 터미널을 열어 확인하세요."
       },
       "sessionOptionErrors": {
         "startOnly": "이 옵션은 세션을 시작할 때만 설정할 수 있습니다.",

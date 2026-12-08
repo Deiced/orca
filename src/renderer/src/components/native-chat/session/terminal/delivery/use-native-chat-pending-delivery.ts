@@ -118,6 +118,19 @@ export function useNativeChatPendingDelivery(args: {
       ),
     [save]
   )
+  // This send never handed off its Enter, so waiting cannot confirm this send's own submission; the
+  // notice shows at once. A later match (e.g. Enter pressed in the terminal) still retires the entry.
+  const markUnconfirmed = useCallback(
+    (id: string) =>
+      save((entries) =>
+        entries.map((entry) =>
+          entry.id === id && (!entry.delivery || entry.recovery)
+            ? { ...entry, delivery: 'unconfirmed' as const }
+            : entry
+        )
+      ),
+    [save]
+  )
   // Stop cannot discard failed or uncertain writes: their bubbles may hold the only message copy.
   const clear = useCallback(
     () =>
@@ -176,7 +189,7 @@ export function useNativeChatPendingDelivery(args: {
   }, [nextHoldDeadline, messages, save, sessionId])
 
   const notices = useMemo(() => {
-    if (!pending.some((entry) => entry.delivery !== 'unconfirmed')) {
+    if (pending.length === 0) {
       return NO_NOTICES
     }
     const result = new Map<string, NativeChatDeliveryNotice>()
@@ -189,11 +202,18 @@ export function useNativeChatPendingDelivery(args: {
       ) {
         result.set(`pending:${entry.id}`, PENDING_DELIVERY_SENDING)
       }
-      if (entry.delivery !== 'rejected') {
+      if (!entry.delivery) {
         continue
       }
       result.set(`pending:${entry.id}`, {
-        text: t('components.native-chat.messageNotSent', 'Message not sent'),
+        // "Not sent" only when proven; otherwise the message may be on the agent's input line or sent.
+        text:
+          entry.delivery === 'rejected'
+            ? t('components.native-chat.messageNotSent', 'Message not sent')
+            : t(
+                'components.native-chat.messageMayNotHaveBeenSent',
+                'Message may not have been sent.'
+              ),
         ...(composerRef
           ? {
               onSend: () => {
@@ -219,7 +239,7 @@ export function useNativeChatPendingDelivery(args: {
     return result
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- translate() reads the UI language implicitly.
   }, [pending, cancel, paneKey, composerRef, languageRevision, t])
-  return { pending, record, cancel, reject, holdUnconfirmed, clear, notices }
+  return { pending, record, cancel, reject, holdUnconfirmed, markUnconfirmed, clear, notices }
 }
 
 export function useNativeChatOptimisticSend(

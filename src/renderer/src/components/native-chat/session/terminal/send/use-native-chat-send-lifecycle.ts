@@ -10,12 +10,8 @@ export function useNativeChatSendLifecycle(
   terminalTabId: string,
   targetPtyId: string | null,
   onPendingSendCanceled?: (pendingId: string) => void,
-  cardOwnership?: {
-    /** A prompt card owns the agent's input while the composer stays mounted. */
-    inputOwnedByCard: boolean
-    /** Settles the echo of a send the card retired; it keeps the user's text visible. */
-    onPendingSendRetired?: (pendingId: string) => void
-  }
+  /** A prompt card owns the agent's input while the composer stays mounted. */
+  inputOwnedByCard = false
 ): NativeChatSendLifecycle {
   const pendingSendHandlesRef = useRef(
     new Map<
@@ -65,14 +61,13 @@ export function useNativeChatSendLifecycle(
   // Cancel delayed Enter/image writes during commit before a swapped PTY can close or be reused.
   useLayoutEffect(() => cancelPendingSends, [cancelPendingSends, targetPtyId, terminalTabId])
 
-  const inputOwnedByCard = cardOwnership?.inputOwnedByCard === true
-  const onPendingSendRetired = cardOwnership?.onPendingSendRetired ?? onPendingSendCanceled
   // Card ownership makes a pending Enter an answer; retire it without typing a line-clear under the dialog.
+  // A retired message keeps its bubble: its own outcome says whether nothing, part or all of it was written.
   useLayoutEffect(() => {
     if (inputOwnedByCard) {
-      settlePendingSends(onPendingSendRetired, true)
+      settlePendingSends(undefined, true)
     }
-  }, [inputOwnedByCard, onPendingSendRetired, settlePendingSends])
+  }, [inputOwnedByCard, settlePendingSends])
 
   return { cancelPendingSends, trackPendingSend }
 }

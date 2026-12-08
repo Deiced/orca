@@ -28,6 +28,7 @@ import {
   type NativeChatSendHandle
 } from '../../session/terminal/send/native-chat-runtime-send'
 import { sendNativeChatMessageWithImageAttachments } from '../../session/terminal/send/native-chat-runtime-image-send'
+import type { NativeChatPtySendQueueHandle } from '../../session/terminal/send/native-chat-pty-send-queue'
 import { resolveNativeChatLaunchDraftSend } from '../../drafts/native-chat-launch-draft-send'
 import {
   nativeChatComposerTargetIsRemote,
@@ -50,6 +51,26 @@ export function nativeChatPtySendRoute(
   imageCount: number
 ): 'command' | 'message' {
   return classification !== 'chat' && imageCount === 0 ? 'command' : 'message'
+}
+
+/** One owner maps every bubble-backed send's outcome; "not sent" only when nothing of it was written. */
+function reportNativeChatSendOutcome(
+  handle: NativeChatPtySendQueueHandle,
+  pendingId: string,
+  outcome: NativeChatOptimisticSendOutcome | undefined
+): void {
+  void handle.outcome.then((result) => {
+    if (result === 'not-submitted') {
+      outcome?.reject(pendingId)
+    } else if (result === 'uncertain') {
+      // Enter handed off with its acknowledgment unknown: the transcript may still confirm it.
+      if (handle.submitMayHaveLanded()) {
+        outcome?.holdUnconfirmed(pendingId)
+      } else {
+        outcome?.markUnconfirmed(pendingId)
+      }
+    }
+  })
 }
 
 export function useNativeChatPtyComposerSend(args: {
@@ -128,39 +149,24 @@ export function useNativeChatPtyComposerSend(args: {
         return false
       }
       let pendingId: string | undefined
-      const sendOptions =
-        args.agent === 'claude' && classification === 'chat'
-          ? {
-              ...launchSendOptions,
-              onWriteRejected: () => {
-                if (pendingId) {
-                  args.optimisticSendOutcome?.reject(pendingId)
-                }
-              },
-              onWriteUnconfirmed: () => {
-                if (pendingId) {
-                  args.optimisticSendOutcome?.holdUnconfirmed(pendingId)
-                }
-              }
-            }
-          : launchSendOptions
       let pendingHandle: NativeChatSendHandle | null = null
+      let messageHandle: NativeChatPtySendQueueHandle | null = null
       // Why: slash-like text must not silently drop its attached images.
       if (route === 'command') {
         pendingHandle =
           args.agent === 'codex' && isSlashCommandDraft(text)
             ? sendNativeChatTypedCommand(target.ptyId, text, launchSendOptions)
-            : sendNativeChatMessage(target.ptyId, text, sendOptions)
+            : sendNativeChatMessage(target.ptyId, text, launchSendOptions)
       } else if (imagePaths.length > 0) {
-        pendingHandle = sendNativeChatMessageWithImageAttachments(
+        pendingHandle = messageHandle = sendNativeChatMessageWithImageAttachments(
           args.agent,
           target.ptyId,
           text,
           imagePaths,
-          sendOptions
+          launchSendOptions
         )
       } else if (text.trim().length > 0) {
-        pendingHandle = sendNativeChatMessage(target.ptyId, text, sendOptions)
+        pendingHandle = messageHandle = sendNativeChatMessage(target.ptyId, text, launchSendOptions)
       } else {
         submitNativeChatPrompt(target.ptyId)
       }
@@ -179,16 +185,9 @@ export function useNativeChatPtyComposerSend(args: {
         pendingId = args.onOptimisticSend?.(text, imagePaths, retry !== undefined)
         if (pendingHandle) {
           args.trackPendingSend(pendingHandle, pendingId)
-          if (retry && pendingId) {
-            const id = pendingId
-            void pendingHandle.outcome?.then((outcome) => {
-              if (outcome === 'not-submitted') {
-                args.optimisticSendOutcome?.reject(id)
-              } else if (outcome === 'uncertain') {
-                args.optimisticSendOutcome?.holdUnconfirmed(id)
-              }
-            })
-          }
+        }
+        if (messageHandle && pendingId) {
+          reportNativeChatSendOutcome(messageHandle, pendingId, args.optimisticSendOutcome)
         }
       }
       emitNativeChatMessageSent({

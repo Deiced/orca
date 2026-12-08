@@ -21431,6 +21431,7 @@
       "editDeliveryNotice": "Editar",
       "addSelectionToChat": "Añadir al chat",
       "messageNotSent": "Mensaje no enviado",
+      "messageMayNotHaveBeenSent": "Es posible que el mensaje no se haya enviado.",
       "userMessage": {
         "showFull": "Mostrar mensaje completo",
         "showLess": "Mostrar menos"
@@ -22018,7 +22019,8 @@
       "sessionOption": {
         "noLiveTerminal": "No hay ningún terminal activo disponible.",
         "commandCanceled": "Se canceló el comando de interfaz de chat porque se cerró el editor de mensajes.",
-        "commandRejected": "El terminal no aceptó el comando."
+        "commandRejected": "El terminal no aceptó el comando.",
+        "commandUnconfirmed": "Es posible que el comando no haya llegado a la terminal. Abre la terminal para comprobarlo."
       },
       "sessionOptionErrors": {
         "startOnly": "Esta opción solo se puede configurar al iniciar la sesión.",

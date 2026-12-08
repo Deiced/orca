@@ -12,13 +12,18 @@ const DESKTOP_RUNTIME_CLIENT = { id: 'orca-desktop', type: 'desktop' } as const
 
 /**
  * True means accepted, false means refusal. `requireWriteSettlement` asks the local provider or a
- * current host for its acknowledgment; a lost one rejects.
+ * current host for its acknowledgment; a lost one rejects. `requireLocalWriteSettlement` asks only
+ * the local provider: remote hosts keep the acknowledgment they give today.
  */
 export async function sendRuntimePtyInputVerified(
   ptyId: string,
   data: string,
   inputKind: TerminalInputKind,
-  options?: { requireWriteSettlement?: true; requireStartupDialog?: string }
+  options?: {
+    requireWriteSettlement?: true
+    requireLocalWriteSettlement?: true
+    requireStartupDialog?: string
+  }
 ): Promise<boolean> {
   const tooLarge = isTerminalInputTooLargeWithDeferredMeasurement(data)
   if (typeof tooLarge === 'boolean' ? tooLarge : await tooLarge) {
@@ -30,9 +35,15 @@ export async function sendRuntimePtyInputVerified(
   }
   const owner = getRemoteRuntimePtyOwner(ptyId)
   if (!owner) {
-    if (options?.requireWriteSettlement) {
-      // Why: an answer that dismisses its card must not fall back to an unacknowledged write.
-      const accepted = await window.api.pty.writeAccepted(ptyId, data, inputKind, options)
+    if (options?.requireWriteSettlement || options?.requireLocalWriteSettlement) {
+      // Why: an answer that dismisses its card, or a chat body that Enter will follow, must not fall
+      // back to an unacknowledged write: a refused or partial write would be written again whole.
+      const accepted = await window.api.pty.writeAccepted(ptyId, data, inputKind, {
+        requireWriteSettlement: true,
+        ...(options.requireStartupDialog !== undefined
+          ? { requireStartupDialog: options.requireStartupDialog }
+          : {})
+      })
       if (accepted) {
         recordRuntimeTerminalInputForPtyId(ptyId)
       }

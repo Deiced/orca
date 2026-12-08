@@ -21987,10 +21987,11 @@
         "orcaSessionIdTooltip": "Orca 為此聊天分配的 ID，獨立於代理程式 CLI 自身的工作階段 ID。代理程式透過 Orca 使用此 ID 互相指稱。",
         "noSessionContext": "沒有可用的聊天上下文。"
       },
-      "dismissDeliveryNotice": "關閉",
+      "dismissDeliveryNotice": "移除",
       "editDeliveryNotice": "編輯",
       "addSelectionToChat": "新增到聊天",
       "messageNotSent": "訊息未傳送",
+      "messageMayNotHaveBeenSent": "訊息可能未傳送。",
       "userMessage": {
         "showFull": "顯示完整訊息",
         "showLess": "收合"
@@ -22250,7 +22251,8 @@
       "sessionOption": {
         "noLiveTerminal": "沒有可用的作用中終端機。",
         "commandCanceled": "輸入框已關閉，因此已取消聊天介面命令。",
-        "commandRejected": "終端機未接受此命令。"
+        "commandRejected": "終端機未接受此命令。",
+        "commandUnconfirmed": "命令可能未送達終端機，請開啟終端機檢查。"
       },
       "sessionOptionErrors": {
         "startOnly": "此選項只能在工作階段啟動時設定。",

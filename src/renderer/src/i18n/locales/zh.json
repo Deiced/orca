@@ -21178,9 +21178,10 @@
         "estimated": "根据上一次响应的估算值",
         "deferredNote": "按需加载，不计入已用总量"
       },
-      "dismissDeliveryNotice": "关闭",
+      "dismissDeliveryNotice": "移除",
       "addSelectionToChat": "添加到聊天",
       "messageNotSent": "消息未发送",
+      "messageMayNotHaveBeenSent": "消息可能未发送。",
       "userMessage": {
         "showFull": "显示完整消息",
         "showLess": "收起"
@@ -21438,7 +21439,8 @@
       "sessionOption": {
         "noLiveTerminal": "没有可用的活动终端",
         "commandCanceled": "输入框已关闭，聊天界面命令已取消",
-        "commandRejected": "终端未接受该命令"
+        "commandRejected": "终端未接受该命令",
+        "commandUnconfirmed": "命令可能未到达终端，请打开终端检查"
       },
       "sessionOptionErrors": {
         "startOnly": "此选项只能在会话启动时设置",

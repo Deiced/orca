@@ -23587,10 +23587,11 @@
         "orcaSessionIdTooltip": "ID этого чата в Orca. У самого агента в CLI свой ID сессии. Агенты используют ID Orca, чтобы обращаться друг к другу через Orca.",
         "noSessionContext": "Контекст чата недоступен."
       },
-      "dismissDeliveryNotice": "Скрыть",
+      "dismissDeliveryNotice": "Удалить",
       "editDeliveryNotice": "Изменить",
       "addSelectionToChat": "Добавить в чат",
       "messageNotSent": "Сообщение не отправлено",
+      "messageMayNotHaveBeenSent": "Сообщение могло не отправиться.",
       "userMessage": {
         "showFull": "Показать сообщение целиком",
         "showLess": "Свернуть"
@@ -23852,7 +23853,8 @@
       "sessionOption": {
         "noLiveTerminal": "Нет доступного активного терминала.",
         "commandCanceled": "Команда интерфейса чата отменена, так как поле ввода было закрыто.",
-        "commandRejected": "Терминал не принял команду."
+        "commandRejected": "Терминал не принял команду.",
+        "commandUnconfirmed": "Команда могла не дойти до терминала. Откройте терминал для проверки."
       },
       "sessionOptionErrors": {
         "startOnly": "Этот параметр можно задать только при запуске сессии.",

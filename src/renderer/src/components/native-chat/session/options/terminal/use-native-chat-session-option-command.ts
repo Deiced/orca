@@ -12,7 +12,8 @@ import {
 import { resolveNativeChatInputLineSend } from '../../../drafts/native-chat-launch-draft-send'
 import {
   cancelNativeChatPtySends,
-  waitForNativeChatPtyIdle
+  waitForNativeChatPtyIdle,
+  type NativeChatPtySubmissionOutcome
 } from '../../terminal/send/native-chat-pty-send-queue'
 import {
   createClaudeModelSwitchConfirmationObserver,
@@ -102,16 +103,27 @@ export function useNativeChatSessionOptionCommand(args: {
           // Arm at the live tail immediately before submitting so historical output cannot confirm the switch.
           observer.arm()
         }
-        const accepted =
+        const submission =
           agent === 'codex'
-            ? await typeNativeChatCommand(target.ptyId, command, sendController.signal)
+            ? (await typeNativeChatCommand(target.ptyId, command, sendController.signal))
+              ? 'submitted'
+              : 'not-submitted'
             : await sendNativeChatCommandAsMessage(
                 target.ptyId,
                 command,
                 sendController.signal,
                 readTerminalDraft
               )
-        if (!accepted) {
+        if (submission === 'uncertain') {
+          // It may have reached the agent: never call it refused, and leave any retry to the user.
+          throw new Error(
+            translate(
+              'components.native-chat.sessionOption.commandUnconfirmed',
+              'The command may not have reached the terminal. Open the terminal to check.'
+            )
+          )
+        }
+        if (submission === 'not-submitted') {
           throw new Error(
             translate(
               'components.native-chat.sessionOption.commandRejected',
@@ -149,16 +161,16 @@ async function sendNativeChatCommandAsMessage(
   command: string,
   signal: AbortSignal,
   readTerminalDraft: (() => string | null) | undefined
-): Promise<boolean> {
-  const handle = sendNativeChatMessage(ptyId, command, {
-    ...resolveNativeChatInputLineSend(() => readTerminalDraft?.() ?? null),
-    // Selects the acknowledged writer that chat messages use; the outcome carries the result.
-    onWriteRejected: () => {}
-  })
+): Promise<NativeChatPtySubmissionOutcome> {
+  const handle = sendNativeChatMessage(
+    ptyId,
+    command,
+    resolveNativeChatInputLineSend(() => readTerminalDraft?.() ?? null)
+  )
   const abort = (): void => handle.cancel()
   signal.addEventListener('abort', abort, { once: true })
   try {
-    return (await handle.outcome) === 'submitted'
+    return await handle.outcome
   } finally {
     signal.removeEventListener('abort', abort)
   }
